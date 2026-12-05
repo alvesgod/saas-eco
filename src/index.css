@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Tema da loja: valores sobrescritos em tempo real pelo template/cores da lojista */
+:root {
+  --brand-primary: #111111;
+  --brand-secondary: #ffffff;
+  --brand-accent: #111111;
+  --brand-radius: 0.5rem;
+}
+
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-bg: var(--brand-secondary);
+  --color-brand-accent: var(--brand-accent);
+  --radius-brand: var(--brand-radius);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-white text-neutral-900 antialiased; }

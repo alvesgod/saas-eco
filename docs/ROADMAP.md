@@ -1,0 +1,25 @@
+# Roadmap
+
+Legenda: ✅ feito e testado · 🟡 em andamento · ⬜ a fazer
+
+| # | Fase | Status | Critério de pronto |
+|---|---|---|---|
+| 1 | Arquitetura e estrutura inicial | ✅ | App compila, testes rodam, CI configurado |
+| 2 | Banco e segurança multi-tenant | 🟡 | Esquema + RLS + 60 testes ✅ · falta: criar projeto Supabase e aplicar |
+| 3 | Autenticação e cadastro de lojas | ⬜ | Cadastro → criar loja → escolher template, em < 5 min no celular |
+| 4 | Painel administrativo | ⬜ | Lojas, assinaturas, suspender/ativar, implantações, indicadores |
+| 5 | Painel da lojista | ⬜ | Navegação mobile-first, configurações, WhatsApp/Instagram |
+| 6 | Templates e personalização | ⬜ | 4 modelos, logo, cores, banners, pré-visualização |
+| 7 | Produtos e estoque | ⬜ | Fotos (compressão no navegador), cores/tamanhos, estoque |
+| 8 | Loja pública | ⬜ | Home, catálogo, busca, filtros, produto, prévia bonita no WhatsApp |
+| 9 | Carrinho e pedidos | ⬜ | Pedido criado no servidor, estoque baixado sem venda duplicada |
+| 10 | Pagamentos | ⬜ | Pix + cartão na conta da lojista, webhook seguro, sandbox testado |
+| 11 | Entregas e frete | ⬜ | Regras próprias + frete grátis acima de X; depois Melhor Envio |
+| 12 | Assinaturas | ⬜ | Cobrança recorrente do LojaFácil, bloqueio por inadimplência |
+| 13 | E-mails e notificações | ⬜ | Pedido recebido/pago/enviado (Resend) |
+| 14 | Testes de segurança | ⬜ | Revisão completa, backup externo + restauração testada |
+| 15 | Piloto: OLLI + 10 lojistas | ⬜ | 10 lojas ativas, feedback coletado |
+| 16 | Publicação | ⬜ | Domínio, Supabase Pro, monitoramento, termos revisados |
+
+## Ordem recomendada para chegar rápido na 1ª venda da OLLI
+Fases 3 → 5 → 7 → 6 → 8 → 9 → 11 (regras próprias) → 10 → 13. Admin (4) entra em versão mínima junto da 3.
