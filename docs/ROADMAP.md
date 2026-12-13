@@ -5,7 +5,7 @@ Legenda: ✅ feito e testado · 🟡 em andamento · ⬜ a fazer
 | # | Fase | Status | Critério de pronto |
 |---|---|---|---|
 | 1 | Arquitetura e estrutura inicial | ✅ | App compila, testes rodam, CI configurado |
-| 2 | Banco e segurança multi-tenant | 🟡 | Esquema + RLS + 60 testes ✅ · falta: criar projeto Supabase e aplicar |
+| 2 | Banco e segurança multi-tenant | ✅ | Aplicado no Supabase (projeto `lojafacil.saas`), 61 testes + verificador de segurança do Supabase |
 | 3 | Autenticação e cadastro de lojas | ⬜ | Cadastro → criar loja → escolher template, em < 5 min no celular |
 | 4 | Painel administrativo | ⬜ | Lojas, assinaturas, suspender/ativar, implantações, indicadores |
 | 5 | Painel da lojista | ⬜ | Navegação mobile-first, configurações, WhatsApp/Instagram |

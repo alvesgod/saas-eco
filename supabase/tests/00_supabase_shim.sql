@@ -37,3 +37,14 @@ grant all on storage.objects to anon, authenticated, service_role;
 -- Reproduzimos isso para provar que a migração revoga corretamente.
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+
+-- Supabase concede EXECUTE a anon nas funções criadas pelas migrações; simulamos via gatilho de evento
+create function public._shim_grant_exec() returns event_trigger language plpgsql as $$
+declare r record;
+begin
+  for r in select * from pg_event_trigger_ddl_commands() where object_type = 'function' and schema_name = 'public' loop
+    execute format('grant execute on function %s to anon, authenticated', r.object_identity);
+  end loop;
+end $$;
+create event trigger _shim_grant_exec on ddl_command_end when tag in ('CREATE FUNCTION')
+  execute function public._shim_grant_exec();

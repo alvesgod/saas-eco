@@ -27,6 +27,13 @@ declare n int; begin execute sql; get diagnostics n = row_count; return n; end $
 
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 
+-- Permissões de execução: anônimo só pode chamar o que é público
+select tests.ok(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname not like '\_shim%'
+    and has_function_privilege('anon', p.oid, 'execute')
+    and p.proname not in ('is_slug_available')), 'anônimo não executa funções restritas (admin, criar loja)');
+
 -- Usuários de teste
 insert into auth.users (id, email, raw_user_meta_data) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'ana@teste.dev', '{"full_name":"Ana"}'),
