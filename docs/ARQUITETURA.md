@@ -30,7 +30,7 @@ A OLLI é uma loja como qualquer outra — nenhum código exclusivo.
 | Login | Supabase Auth | E-mail/senha + link mágico; sem custo extra |
 | Arquivos | Supabase Storage (bucket `store-assets`) | Pasta por loja, regra de acesso no banco |
 | Servidor | Supabase Edge Functions | Checkout, webhooks e credenciais nunca rodam no navegador |
-| Hospedagem | Cloudflare Pages/Workers | Plano gratuito generoso, subdomínio curinga, SSL automático |
+| Hospedagem | Netlify (projeto `lojafacil-saas`) | Já usado por você; plano grátis, SSL automático. Config em `netlify.toml` |
 | E-mail | Resend | Plano gratuito cobre a validação |
 | Código | GitHub + CI (GitHub Actions) | Todo push roda testes de tipos, unidade e segurança do banco |
 
