@@ -1,0 +1,3 @@
+data,tipo,categoria,descricao,valor,forma,comprovante
+2026-12-01,despesa,infraestrutura,Exemplo: domínio lojafacil.com.br (1 ano),0.00,cartão,link-ou-arquivo
+2026-12-05,receita,assinatura,Exemplo: Loja OLLI - plano Essencial - dez/2026,0.00,pix,id-do-pix

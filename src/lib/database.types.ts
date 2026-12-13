@@ -654,6 +654,8 @@ export type Database = {
           full_name: string | null
           id: string
           phone: string | null
+          terms_accepted_at: string | null
+          terms_version: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -662,6 +664,8 @@ export type Database = {
           full_name?: string | null
           id: string
           phone?: string | null
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
         }
         Update: {
@@ -669,6 +673,8 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone?: string | null
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -912,6 +918,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_terms: { Args: { p_version: string }; Returns: undefined }
       admin_set_store_plan: {
         Args: { p_plan_code: string; p_store_id: string }
         Returns: undefined

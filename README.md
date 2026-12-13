@@ -6,6 +6,7 @@ Uma única plataforma, muitas lojas independentes e isoladas entre si.
 - **Arquitetura e segurança:** [docs/ARQUITETURA.md](docs/ARQUITETURA.md)
 - **Fases e andamento:** [docs/ROADMAP.md](docs/ROADMAP.md)
 - **Negócio, concorrentes e cenários:** [docs/NEGOCIO.md](docs/NEGOCIO.md)
+- **Formalização (informal → CNPJ):** [docs/FORMALIZACAO.md](docs/FORMALIZACAO.md)
 
 ## Comandos
 

@@ -36,13 +36,15 @@ select tests.ok(not exists (
 
 -- Usuários de teste
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('aaaaaaaa-0000-0000-0000-000000000001', 'ana@teste.dev', '{"full_name":"Ana"}'),
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'ana@teste.dev', '{"full_name":"Ana","terms_version":"2026-12-13"}'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'bia@teste.dev', '{"full_name":"Bia"}'),
   ('cccccccc-0000-0000-0000-000000000003', 'staff@teste.dev', '{}'),
   ('dddddddd-0000-0000-0000-000000000004', 'admin@teste.dev', '{}');
 insert into public.platform_admins values ('dddddddd-0000-0000-0000-000000000004');
 
 select tests.ok((select count(*) = 4 from public.profiles), 'perfil criado automaticamente no cadastro');
+select tests.ok((select terms_version = '2026-12-13' and terms_accepted_at is not null from public.profiles
+  where id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'aceite dos termos registrado no cadastro com data');
 
 -- ===== Ana cria loja =====
 set role authenticated;
@@ -74,6 +76,10 @@ select tests.throws(format($$insert into public.orders (store_id, subtotal_cents
   'lojista não cria pedido direto (só servidor)');
 select tests.throws($$insert into public.platform_admins values ('aaaaaaaa-0000-0000-0000-000000000001')$$,
   'lojista não se promove a admin');
+select tests.throws($$update public.profiles set terms_accepted_at = '2000-01-01'$$, 'data do aceite não pode ser forjada');
+select public.accept_terms('2027-01-01');
+select tests.ok((select terms_version = '2027-01-01' from public.profiles where id = auth.uid()), 'lojista aceita nova versão dos termos');
+select tests.throws($$select public.accept_terms('qualquer')$$, 'versão de termos inválida recusada');
 
 -- ===== Bia cria outra loja =====
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002"}', false);

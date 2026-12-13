@@ -8,6 +8,8 @@ import { ForgotPasswordPage, NewPasswordPage } from '@/features/auth/PasswordPag
 import { AdminLayout } from '@/features/admin/AdminLayout'
 import { PainelLayout } from '@/features/painel/PainelLayout'
 import { Storefront } from '@/features/loja/Storefront'
+import { TermsPage } from '@/features/legal/TermsPage'
+import { PrivacyPage } from '@/features/legal/PrivacyPage'
 
 // Três ambientes num único app:
 //  /admin/*  -> painel da plataforma (dona do LojaFácil)
@@ -30,6 +32,8 @@ export function App() {
             <Route path="/cadastro" element={<SignupPage />} />
             <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
             <Route path="/nova-senha" element={<NewPasswordPage />} />
+            <Route path="/termos" element={<TermsPage />} />
+            <Route path="/privacidade" element={<PrivacyPage />} />
             <Route path="/admin/*" element={<AdminLayout />} />
             <Route path="/painel/*" element={<PainelLayout />} />
             <Route path="/loja/:slug/*" element={<Storefront />} />
