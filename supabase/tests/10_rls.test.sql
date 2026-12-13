@@ -80,6 +80,8 @@ select tests.throws($$update public.profiles set terms_accepted_at = '2000-01-01
 select public.accept_terms('2027-01-01');
 select tests.ok((select terms_version = '2027-01-01' from public.profiles where id = auth.uid()), 'lojista aceita nova versão dos termos');
 select tests.throws($$select public.accept_terms('qualquer')$$, 'versão de termos inválida recusada');
+select tests.throws($$select * from public.admin_list_stores()$$, 'lojista não lista lojas da plataforma');
+select tests.throws($$select public.admin_metrics()$$, 'lojista não vê indicadores da plataforma');
 
 -- ===== Bia cria outra loja =====
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002"}', false);
@@ -183,6 +185,8 @@ select tests.throws($$insert into storage.objects (bucket_id, name) values ('sto
 select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000004"}', false);
 select tests.ok((select count(*) = 2 from public.stores), 'admin vê todas as lojas');
 select tests.ok((select count(*) = 3 from public.orders), 'admin vê todos os pedidos');
+select tests.ok((select count(*) = 2 from public.admin_list_stores() where owner_email like '%@teste.dev'), 'admin lista lojas com e-mail da dona');
+select tests.ok((select (public.admin_metrics() ->> 'stores_total')::int = 2), 'admin vê indicadores');
 select public.admin_set_store_status(:'store_a', 'suspended');
 select tests.ok(true, 'admin suspende loja');
 select tests.ok((select count(*) >= 1 from public.audit_log where entity = 'stores' and data ? 'status'

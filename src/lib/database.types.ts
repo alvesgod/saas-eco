@@ -919,6 +919,24 @@ export type Database = {
     }
     Functions: {
       accept_terms: { Args: { p_version: string }; Returns: undefined }
+      admin_list_stores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          orders: number
+          owner_email: string
+          owner_name: string
+          plan_code: string
+          products: number
+          slug: string
+          status: Database["public"]["Enums"]["store_status"]
+          subscription_status: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at: string
+        }[]
+      }
+      admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_store_plan: {
         Args: { p_plan_code: string; p_store_id: string }
         Returns: undefined
