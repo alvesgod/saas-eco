@@ -33,3 +33,27 @@ describe('money', () => {
     expect(parseBRL('1,999')).toBeNull()
   })
 })
+
+import { slugify } from './slug'
+import { safeRedirect } from '@/features/auth/AuthProvider'
+import { signupSchema } from '@/features/auth/SignupPage'
+
+describe('cadastro', () => {
+  it('gera endereço a partir do nome', () => {
+    expect(slugify('Moda Fitness da Gabi!')).toBe('moda-fitness-da-gabi')
+    expect(slugify('  OLLI  ')).toBe('olli')
+    expect(slugify('Açaí & Cia')).toBe('acai-cia')
+  })
+  it('não redireciona para site externo após login', () => {
+    expect(safeRedirect('/painel/produtos')).toBe('/painel/produtos')
+    expect(safeRedirect('//evil.com')).toBe('/painel')
+    expect(safeRedirect('https://evil.com')).toBe('/painel')
+    expect(safeRedirect('/\\evil.com')).toBe('/painel')
+    expect(safeRedirect(null)).toBe('/painel')
+  })
+  it('valida o formulário de cadastro', () => {
+    expect(signupSchema.safeParse({ fullName: 'Gabi', email: 'g@x.com', password: '12345678', terms: 'on' }).success).toBe(true)
+    expect(signupSchema.safeParse({ fullName: 'Gabi', email: 'g@x.com', password: '123', terms: 'on' }).success).toBe(false)
+    expect(signupSchema.safeParse({ fullName: 'Gabi', email: 'g@x.com', password: '12345678' }).success).toBe(false)
+  })
+})

@@ -1,4 +1,57 @@
-// Fase 5: painel da lojista (produtos, pedidos, aparência, pagamentos, entregas).
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Notice } from '@/components/ui/notice'
+import { supabase } from '@/lib/supabase'
+import { friendlyError } from '@/lib/errors'
+import { FullPageLoading, RequireAuth } from '@/features/auth/AuthProvider'
+import { NewStoreWizard } from './NewStoreWizard'
+import { useMyStores, type MyStore } from './useMyStores'
+
+const ROOT = import.meta.env.VITE_ROOT_DOMAIN || 'lojafacil.com.br'
+const STATUS: Record<MyStore['status'], string> = {
+  draft: 'Rascunho — só você vê', active: 'No ar', suspended: 'Suspensa', cancelled: 'Cancelada',
+}
+
 export function PainelLayout() {
-  return <main className="p-6"><h1 className="text-xl font-semibold">Painel da lojista</h1><p className="text-neutral-500">Em construção — fase 5.</p></main>
+  return <RequireAuth><Painel /></RequireAuth>
+}
+
+function Painel() {
+  const { stores, error, reload } = useMyStores()
+  if (error) return <main className="p-6"><Notice tone="error">Não foi possível carregar sua loja. Recarregue a página.</Notice></main>
+  if (!stores) return <FullPageLoading />
+  if (stores.length === 0) return <NewStoreWizard onCreated={reload} />
+  return <StoreHome store={stores[0]} onChange={reload} />
+}
+
+function StoreHome({ store, onChange }: { store: MyStore; onChange: () => void }) {
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function publish() {
+    setBusy(true); setError('')
+    const { error } = await supabase.rpc('publish_store', { p_store_id: store.id })
+    setBusy(false)
+    if (error) return setError(friendlyError(error))
+    onChange()
+  }
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-5 py-8">
+      <header className="flex items-center justify-between">
+        <span className="font-semibold">LojaFácil</span>
+        <Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button>
+      </header>
+      <section className="flex flex-col gap-3 rounded-2xl border p-5">
+        <h1 className="text-2xl font-semibold tracking-tight">{store.name}</h1>
+        <p className="text-sm text-neutral-600">{STATUS[store.status]}</p>
+        <a className="text-sm underline" href={`/loja/${store.slug}`} target="_blank" rel="noreferrer">{store.slug}.{ROOT}</a>
+        {error && <Notice tone="error">{error}</Notice>}
+        {store.status === 'draft' && store.role === 'owner' && (
+          <Button onClick={publish} disabled={busy}>{busy ? 'Publicando…' : 'Colocar loja no ar'}</Button>
+        )}
+      </section>
+      <Notice>Próximos passos: cadastro de produtos, cores e logo (em construção).</Notice>
+    </main>
+  )
 }
