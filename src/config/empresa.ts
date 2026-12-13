@@ -11,15 +11,15 @@ export const EMPRESA = {
   /** 'pessoa_fisica' enquanto informal; 'pessoa_juridica' após abrir empresa */
   tipo: 'pessoa_fisica' as 'pessoa_fisica' | 'pessoa_juridica',
   /** Nome do responsável (pessoa física). CPF NUNCA é exibido publicamente. */
-  responsavel: '[NOME DO RESPONSÁVEL]',
+  responsavel: 'Diogo Alves de Oliveira',
   razaoSocial: '',
   cnpj: '',
-  cidadeUf: '[CIDADE/UF]',
-  emailContato: '[E-MAIL DE CONTATO]',
+  cidadeUf: 'Formosa/GO',
+  emailContato: 'diogorhlima@gmail.com',
   /** E-mail para pedidos de titulares de dados (LGPD) */
-  emailPrivacidade: '[E-MAIL DE CONTATO]',
+  emailPrivacidade: 'diogorhlima@gmail.com',
   /** Comarca para resolver disputas */
-  foro: '[CIDADE/UF]',
+  foro: 'Formosa/GO',
   /** Dias que os dados da loja ficam guardados após o cancelamento, antes da exclusão */
   diasRetencaoAposCancelamento: 90,
   /** Aviso prévio para mudança de preço ou dos termos */

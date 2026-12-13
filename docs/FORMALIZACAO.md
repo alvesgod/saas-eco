@@ -51,6 +51,6 @@ Formalizar também **separa seu patrimônio pessoal** dos riscos do negócio (em
 
 ## Pendências jurídicas antes de cobrar as primeiras clientes
 
-- [ ] Preencher em `src/config/empresa.ts`: nome do responsável, cidade/UF, e-mail de contato e foro.
+- [x] Preencher em `src/config/empresa.ts`: nome do responsável, cidade/UF, e-mail de contato e foro.
 - [ ] Decidir as condições do piloto (quanto tempo grátis/desconto) e colocar por escrito na oferta.
 - [ ] (Recomendado quando houver receita) revisão dos Termos e da Privacidade por advogado.
