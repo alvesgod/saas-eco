@@ -51,35 +51,41 @@ export type Database = {
       banners: {
         Row: {
           active: boolean
+          button_label: string | null
           created_at: string
           id: string
           image_path: string
           link_url: string | null
           position: number
           store_id: string
+          subtitle: string | null
           title: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           active?: boolean
+          button_label?: string | null
           created_at?: string
           id?: string
           image_path: string
           link_url?: string | null
           position?: number
           store_id: string
+          subtitle?: string | null
           title?: string | null
           updated_at?: string
         }
         Update: {
           active?: boolean
+          button_label?: string | null
           created_at?: string
           id?: string
           image_path?: string
           link_url?: string | null
           position?: number
           store_id?: string
+          subtitle?: string | null
           title?: string | null
           updated_at?: string
         }

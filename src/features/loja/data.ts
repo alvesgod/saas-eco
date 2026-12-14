@@ -3,8 +3,10 @@ import { supabase } from '@/lib/supabase'
 export type PublicStore = {
   id: string; name: string; slug: string; status: string; logo_path: string | null
   theme: { primary?: string; secondary?: string; accent?: string; radius?: string }
-  settings: { whatsapp?: string; instagram?: string; free_shipping_threshold_cents?: number }
+  settings: { whatsapp?: string; instagram?: string; free_shipping_threshold_cents?: number; tagline?: string }
+  template: { code: string } | null
 }
+export type PublicBanner = { id: string; image_path: string; title: string | null; subtitle: string | null; button_label: string | null; link_url: string | null }
 export type PublicVariant = { id: string; color: string | null; color_hex: string | null; size: string; stock: number; price_cents: number | null; position: number }
 export type PublicProduct = {
   id: string; name: string; slug: string; description: string | null; price_cents: number; compare_at_price_cents: number | null
@@ -16,13 +18,15 @@ export type PublicCategory = { id: string; name: string; slug: string }
 
 export async function loadStorefront(slug: string) {
   const { data: store } = await supabase.from('stores')
-    .select('id, name, slug, status, logo_path, theme, settings').eq('slug', slug).maybeSingle()
+    .select('id, name, slug, status, logo_path, theme, settings, template:templates(code)').eq('slug', slug).maybeSingle()
   if (!store) return null
-  const [products, categories] = await Promise.all([
+  const [products, categories, banners] = await Promise.all([
     supabase.from('products')
       .select('id, name, slug, description, price_cents, compare_at_price_cents, featured, category_id, position, product_images(path, position, alt), product_variants(id, color, color_hex, size, stock, price_cents, position)')
       .eq('store_id', store.id).eq('status', 'active').order('position').order('created_at', { ascending: false }),
     supabase.from('categories').select('id, name, slug').eq('store_id', store.id).order('position').order('name'),
+    supabase.from('banners').select('id, image_path, title, subtitle, button_label, link_url')
+      .eq('store_id', store.id).eq('active', true).order('position').order('created_at'),
   ])
   const prods = ((products.data ?? []) as PublicProduct[]).map((p) => ({
     ...p,
@@ -34,6 +38,7 @@ export async function loadStorefront(slug: string) {
     store: store as unknown as PublicStore,
     products: prods,
     categories: ((categories.data ?? []) as PublicCategory[]).filter((c) => used.has(c.id)),
+    banners: (banners.data ?? []) as PublicBanner[],
   }
 }
 
@@ -45,4 +50,12 @@ export function whatsappLink(phoneDigits: string, message: string): string {
 
 export function normalizeSearch(s: string) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+}
+
+/** Link de banner: '/...' é relativo à loja; 'https://' é externo. */
+export function bannerHref(link: string | null, base: string): { href: string; external: boolean } | null {
+  if (!link) return null
+  if (link.startsWith('https://')) return { href: link, external: true }
+  if (link.startsWith('/')) return { href: `${base}${link === '/' ? '' : link}` || '/', external: false }
+  return null
 }

@@ -10,7 +10,7 @@ import { useStore } from './StoreContext'
 import type { Json } from '@/lib/database.types'
 
 type Theme = { primary?: string; secondary?: string; accent?: string; [k: string]: unknown }
-type Settings = { whatsapp?: string; instagram?: string; free_shipping_threshold_cents?: number; [k: string]: unknown }
+type Settings = { whatsapp?: string; instagram?: string; tagline?: string; free_shipping_threshold_cents?: number; [k: string]: unknown }
 
 export function onlyDigits(s: string) { return s.replace(/\D/g, '') }
 export function normalizeInstagram(s: string) { return s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '') }
@@ -23,6 +23,7 @@ export function StoreSettings() {
   const [settings, setSettings] = useState<Settings>({})
   const [whatsapp, setWhatsapp] = useState('')
   const [instagram, setInstagram] = useState('')
+  const [tagline, setTagline] = useState('')
   const [freeShip, setFreeShip] = useState('')
   const [logoPath, setLogoPath] = useState<string | null>(null)
   const [logoFile, setLogoFile] = useState<File | null>(null)
@@ -35,7 +36,7 @@ export function StoreSettings() {
       if (!data) return
       const s = (data.settings ?? {}) as Settings
       setName(data.name); setTheme((data.theme ?? {}) as Theme); setSettings(s); setLogoPath(data.logo_path)
-      setWhatsapp(s.whatsapp ?? ''); setInstagram(s.instagram ?? '')
+      setWhatsapp(s.whatsapp ?? ''); setInstagram(s.instagram ?? ''); setTagline(s.tagline ?? '')
       setFreeShip(s.free_shipping_threshold_cents ? formatBRL(s.free_shipping_threshold_cents).replace(/^R\$\s?/, '') : '')
       setLoaded(true)
     })
@@ -55,7 +56,7 @@ export function StoreSettings() {
         logo_path = await uploadStoreImage(store.id, 'logo', logoFile)
         if (logoPath) await supabase.storage.from(BUCKET).remove([logoPath])
       }
-      const newSettings: Settings = { ...settings, whatsapp: wa || undefined, instagram: normalizeInstagram(instagram) || undefined,
+      const newSettings: Settings = { ...settings, whatsapp: wa || undefined, instagram: normalizeInstagram(instagram) || undefined, tagline: tagline.trim().slice(0, 140) || undefined,
         free_shipping_threshold_cents: fs ?? undefined }
       const { error } = await supabase.from('stores').update({ name: name.trim(), theme: theme as NonNullable<Json>, settings: JSON.parse(JSON.stringify(newSettings)) as NonNullable<Json>, logo_path }).eq('id', store.id)
       if (error) throw error
@@ -76,6 +77,7 @@ export function StoreSettings() {
       <section className="flex flex-col gap-4">
         <h2 className="font-medium">Loja</h2>
         <Field label="Nome da loja" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+        <Field label="Frase da loja (opcional)" value={tagline} onChange={(e) => setTagline(e.target.value)} maxLength={140} placeholder="Moda fitness para treinar com estilo" hint="Aparece na capa e no rodapé da loja." />
         <div className="flex items-center gap-4">
           <span className="flex size-20 items-center justify-center overflow-hidden rounded-xl border bg-neutral-50">
             {logoFile ? <img src={URL.createObjectURL(logoFile)} alt="" className="size-full object-contain" />

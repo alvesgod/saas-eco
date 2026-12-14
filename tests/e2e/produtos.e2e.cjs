@@ -40,6 +40,16 @@ let P;
   await v.getByRole('radio', { name: /Preto \(esgotado\)/ }).click(); await v.getByText('Esgotado nesta opção').waitFor(); ok('cor sem estoque aparece como esgotada');
   await v.screenshot({ path: require('os').tmpdir() + '/produto.png' });
   const r = await v.goto(B + '/loja/nao-existe-xyz'); await v.getByText('Loja não encontrada').waitFor(); ok('loja inexistente mostra aviso');
+  // banners: cadastrar, ver na vitrine, link para a categoria, excluir
+  await p.getByRole('link', { name: 'Banners' }).click(); await p.getByRole('button', { name: 'Novo banner' }).click();
+  await p.locator('input[type=file]').setInputFiles(process.env.E2E_IMG1);
+  await p.getByLabel('Título (opcional)').fill('Coleção E2E'); await p.getByLabel('Ao tocar no banner, abrir').selectOption('cat');
+  await p.getByLabel('Categoria').selectOption('leggings'); await p.getByLabel('Texto do botão (opcional)').fill('Ver leggings');
+  await p.getByRole('button', { name: 'Salvar banner' }).click(); await p.getByText('Visível na loja').waitFor({ timeout: 20000 }); ok('banner salvo');
+  await v.goto(B + '/loja/loja-produtos-e2e'); await v.getByRole('heading', { name: 'Coleção E2E' }).click();
+  await v.waitForURL(/\?c=leggings/); await v.locator('#produtos h2', { hasText: 'Leggings' }).waitFor(); ok('banner na vitrine leva à categoria');
+  await p.getByRole('button', { name: 'Excluir' }).click(); await p.getByText('Visível na loja').waitFor({ state: 'detached' }); ok('banner excluído');
+  await p.getByRole('link', { name: 'Produtos' }).click(); await p.getByText('Legging Teste ★').click(); await p.getByLabel('Preço (R$)').waitFor();
   // excluir produto
   await p.getByRole('button', { name: 'Excluir' }).click(); await p.getByText('0 produto(s)').waitFor(); ok('excluir produto (e fotos)');
   console.log(errs.length ? 'ERROS: ' + errs.join(' | ') : 'sem erros de página'); await b.close();
