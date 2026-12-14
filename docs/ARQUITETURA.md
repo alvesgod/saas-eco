@@ -117,7 +117,13 @@ Nenhuma integração será marcada como pronta sem teste real em ambiente sandbo
   registro de incidentes, política de privacidade da plataforma e modelo de política para cada loja.
 - ⚠️ Textos jurídicos finais (Termos, Privacidade, contrato) devem ser revisados por advogado.
 
-## 10. Riscos que exigem sua decisão (não implementados sem autorização)
+## 10. Exceções temporárias em vigor (reverter antes do lançamento)
+
+| Desde | O quê | Por quê | Como reverter |
+|---|---|---|---|
+| 2026-12-14 | Confirmação de e-mail **desligada** no Supabase Auth (`mailer_autoconfirm = true`) | Sem domínio próprio o Supabase só envia e-mail para membros da conta; o piloto ficaria travado | Ao configurar domínio + Resend: `mailer_autoconfirm = false` (autorizado por Diogo) |
+
+## 11. Riscos que exigem sua decisão (não implementados sem autorização)
 
 - Contratar Supabase Pro e domínio (custos).
 - Escolha final do provedor de pagamento e criação de contas de desenvolvedor.
