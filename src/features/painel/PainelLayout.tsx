@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
 import { supabase } from '@/lib/supabase'
+import { storeUrl } from '@/lib/tenant'
 import { friendlyError } from '@/lib/errors'
 import { FullPageLoading, RequireAuth } from '@/features/auth/AuthProvider'
 import { NewStoreWizard } from './NewStoreWizard'
 import { useMyStores, type MyStore } from './useMyStores'
 
-const ROOT = import.meta.env.VITE_ROOT_DOMAIN || 'lojafacil.com.br'
+const ROOT = import.meta.env.VITE_ROOT_DOMAIN ?? ''
 const STATUS: Record<MyStore['status'], string> = {
   draft: 'Rascunho — só você vê', active: 'No ar', suspended: 'Suspensa', cancelled: 'Cancelada',
 }
@@ -45,7 +46,8 @@ function StoreHome({ store, onChange }: { store: MyStore; onChange: () => void }
       <section className="flex flex-col gap-3 rounded-2xl border p-5">
         <h1 className="text-2xl font-semibold tracking-tight">{store.name}</h1>
         <p className="text-sm text-neutral-600">{STATUS[store.status]}</p>
-        <a className="text-sm underline" href={`/loja/${store.slug}`} target="_blank" rel="noreferrer">{store.slug}.{ROOT}</a>
+        <a className="break-all text-sm underline" href={storeUrl(store.slug, ROOT, window.location.origin)} target="_blank" rel="noreferrer">
+          {storeUrl(store.slug, ROOT, window.location.origin).replace(/^https?:\/\//, '')}</a>
         {error && <Notice tone="error">{error}</Notice>}
         {store.status === 'draft' && store.role === 'owner' && (
           <Button onClick={publish} disabled={busy}>{busy ? 'Publicando…' : 'Colocar loja no ar'}</Button>

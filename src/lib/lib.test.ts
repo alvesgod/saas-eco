@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatBRL, parseBRL } from './money'
-import { isValidSlug, storeSlugFromHost } from './tenant'
+import { isValidSlug, storeSlugFromHost, storeUrl } from './tenant'
 
 describe('tenant', () => {
   const root = 'lojafacil.com.br'
@@ -55,5 +55,15 @@ describe('cadastro', () => {
     expect(signupSchema.safeParse({ fullName: 'Gabi', email: 'g@x.com', password: '12345678', terms: 'on' }).success).toBe(true)
     expect(signupSchema.safeParse({ fullName: 'Gabi', email: 'g@x.com', password: '123', terms: 'on' }).success).toBe(false)
     expect(signupSchema.safeParse({ fullName: 'Gabi', email: 'g@x.com', password: '12345678' }).success).toBe(false)
+  })
+})
+
+describe('endereço da loja', () => {
+  it('usa subdomínio com domínio próprio e /loja/ sem domínio', () => {
+    expect(storeUrl('olli', 'lojafacil.com.br', 'https://x')).toBe('https://olli.lojafacil.com.br')
+    expect(storeUrl('olli', '', 'https://lojafacil-saas.netlify.app/')).toBe('https://lojafacil-saas.netlify.app/loja/olli')
+  })
+  it('sem domínio próprio nenhum endereço do Netlify vira loja', () => {
+    expect(storeSlugFromHost('lojafacil-saas.netlify.app', '')).toBeNull()
   })
 })

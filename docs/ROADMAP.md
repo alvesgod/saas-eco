@@ -19,7 +19,7 @@ Legenda: ✅ feito e testado · 🟡 em andamento · ⬜ a fazer
 | 13 | E-mails e notificações | ⬜ | Pedido recebido/pago/enviado (Resend) |
 | 14 | Testes de segurança | ⬜ | Revisão completa, backup externo + restauração testada |
 | 15 | Piloto: OLLI + 10 lojistas | ⬜ | 10 lojas ativas, feedback coletado |
-| 16 | Publicação | 🟡 | No ar em lojafacil-saas.netlify.app (Netlify, plano grátis) · falta: subdomínio lojafacil.validaauto.com, domínio próprio depois · Domínio, Supabase Pro, monitoramento, termos revisados |
+| 16 | Publicação | 🟡 | No ar em lojafacil-saas.netlify.app (Netlify grátis); lojas em /loja/{endereço} · falta: domínio próprio · Domínio, Supabase Pro, monitoramento, termos revisados |
 
 ## Ordem recomendada para chegar rápido na 1ª venda da OLLI
 Fases 3 → 5 → 7 → 6 → 8 → 9 → 11 (regras próprias) → 10 → 13. Admin (4) entra em versão mínima junto da 3.

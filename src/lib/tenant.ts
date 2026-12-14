@@ -21,3 +21,12 @@ export function storeSlugFromHost(hostname: string, rootDomain: string): string 
   const sub = host.slice(0, -(root.length + 1))
   return isValidSlug(sub) ? sub : null
 }
+
+/**
+ * Endereço público da loja.
+ * Com domínio próprio (VITE_ROOT_DOMAIN): https://{slug}.{dominio}
+ * Sem domínio (ex.: endereço grátis do Netlify): {site}/loja/{slug}
+ */
+export function storeUrl(slug: string, rootDomain: string, origin: string): string {
+  return rootDomain ? `https://${slug}.${rootDomain}` : `${origin.replace(/\/$/, '')}/loja/${slug}`
+}

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
 import { supabase } from '@/lib/supabase'
+import { storeUrl } from '@/lib/tenant'
 import { friendlyError } from '@/lib/errors'
 import { isValidSlug, slugify } from '@/lib/slug'
 import { cn } from '@/lib/utils'
@@ -10,7 +11,7 @@ import { cn } from '@/lib/utils'
 type Template = { code: string; name: string; description: string | null; default_theme: Record<string, string> }
 type SlugState = 'idle' | 'checking' | 'ok' | 'taken' | 'invalid'
 
-const ROOT = import.meta.env.VITE_ROOT_DOMAIN || 'lojafacil.com.br'
+const ROOT = import.meta.env.VITE_ROOT_DOMAIN ?? ''
 
 export function NewStoreWizard({ onCreated }: { onCreated: () => void }) {
   const [step, setStep] = useState<1 | 2>(1)
@@ -71,7 +72,7 @@ export function NewStoreWizard({ onCreated }: { onCreated: () => void }) {
           <Field label="Nome da loja" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus required />
           <Field label="Endereço da loja" value={slug} maxLength={40}
             onChange={(e) => { setSlugEdited(true); setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')) }}
-            error={slugErr} hint={slugMsg[slugState] ?? `${slug || 'sualoja'}.${ROOT}`} />
+            error={slugErr} hint={slugMsg[slugState] ?? storeUrl(slug || 'sualoja', ROOT, window.location.origin).replace(/^https?:\/\//, '')} />
           <Button type="submit" disabled={slugState !== 'ok' || name.trim().length < 2}>Continuar</Button>
         </form>
       ) : (
