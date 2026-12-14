@@ -9,7 +9,8 @@ const AuthContext = createContext<AuthState>({ session: null, loading: true })
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ session: null, loading: true })
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setState({ session: data.session, loading: false }))
+    consumeSessionFromHash().then(() => supabase.auth.getSession())
+      .then(({ data }) => setState({ session: data.session, loading: false }))
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setState({ session, loading: false }))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -17,6 +18,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export const useAuth = () => useContext(AuthContext)
+
+/**
+ * Links gerados pelo servidor (convite do admin, links do painel do Supabase) voltam com a sessão
+ * no fragmento da URL (#access_token=...). O cliente em modo PKCE não lê esse formato, então
+ * validamos com o servidor (setSession confere o token) e limpamos a URL em seguida.
+ */
+export async function consumeSessionFromHash(): Promise<void> {
+  const hash = new URLSearchParams(window.location.hash.slice(1))
+  const access_token = hash.get('access_token')
+  const refresh_token = hash.get('refresh_token')
+  if (!access_token || !refresh_token) return
+  window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  await supabase.auth.setSession({ access_token, refresh_token })
+}
 
 export function FullPageLoading() {
   return <div className="flex min-h-dvh items-center justify-center text-neutral-500" aria-busy="true">Carregando…</div>
