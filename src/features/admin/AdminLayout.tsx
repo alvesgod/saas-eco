@@ -25,7 +25,7 @@ function AdminGate() {
   if (isAdmin === null) return <FullPageLoading />
   if (!isAdmin) return <main className="p-6"><Notice tone="error">Acesso restrito à administração do LojaFácil.</Notice></main>
 
-  const tabs = [['', 'Visão geral'], ['lojas', 'Lojas'], ['implantacoes', 'Implantações']] as const
+  const tabs = [['/admin', 'Visão geral'], ['/admin/lojas', 'Lojas'], ['/admin/implantacoes', 'Implantações']] as const
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between">

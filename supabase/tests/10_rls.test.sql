@@ -180,6 +180,14 @@ select tests.throws($$insert into storage.objects (bucket_id, name) values ('sto
   'arquivo fora de pasta de loja recusado');
 select tests.throws($$insert into storage.objects (bucket_id, name) values ('store-assets', 'nao-e-uuid/x.png')$$,
   'pasta inválida recusada');
+reset role;
+insert into storage.objects (bucket_id, name) values ('store-assets', :'store_b' || '/foto-bia.png');
+set role authenticated;
+select tests.ok((select count(*) = 1 from storage.objects), 'Ana lista só os arquivos da própria loja');
+select tests.ok(tests.affected(format($$delete from storage.objects where name = %L$$, :'store_b' || '/foto-bia.png')) = 0,
+  'Ana não apaga arquivo da Bia');
+select tests.ok(tests.affected(format($$delete from storage.objects where name = %L$$, :'store_a' || '/logo.png')) = 1,
+  'Ana apaga arquivo da própria loja');
 
 -- ===== Admin da plataforma =====
 select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000004"}', false);

@@ -8,10 +8,10 @@ Legenda: ✅ feito e testado · 🟡 em andamento · ⬜ a fazer
 | 2 | Banco e segurança multi-tenant | ✅ | Aplicado no Supabase (projeto `lojafacil.saas`, região São Paulo), 61 testes + verificador de segurança do Supabase |
 | 3 | Autenticação e cadastro de lojas | 🟡 | Login, cadastro, senha, criar loja, escolher modelo, publicar ✅ (teste ponta a ponta no celular) · Termos/Privacidade + registro de aceite ✅ · falta: e-mails via Resend |
 | 4 | Painel administrativo | 🟡 | Indicadores, lojas (busca, suspender/reativar, plano), implantações ✅ (teste ponta a ponta) · falta: criar loja para cliente, gerenciar planos/modelos |
-| 5 | Painel da lojista | ⬜ | Navegação mobile-first, configurações, WhatsApp/Instagram |
-| 6 | Templates e personalização | ⬜ | 4 modelos, logo, cores, banners, pré-visualização |
-| 7 | Produtos e estoque | ⬜ | Fotos (compressão no navegador), cores/tamanhos, estoque |
-| 8 | Loja pública | ⬜ | Home, catálogo, busca, filtros, produto, prévia bonita no WhatsApp |
+| 5 | Painel da lojista | ✅ | Início, Produtos, Configurações (WhatsApp, Instagram, frete grátis, cores, logo) — teste ponta a ponta |
+| 6 | Templates e personalização | 🟡 | Cores e logo ✅ · falta: layouts distintos por modelo, banners |
+| 7 | Produtos e estoque | ✅ | Até 10 fotos (reduzidas no celular), capa, cores/tamanhos, estoque, categorias, destaque, preço “de” |
+| 8 | Loja pública | 🟡 | Vitrine, destaques, categorias, busca, página do produto, cores/esgotado, compra pelo WhatsApp ✅ · falta: prévia do link no WhatsApp, páginas de políticas da loja |
 | 9 | Carrinho e pedidos | ⬜ | Pedido criado no servidor, estoque baixado sem venda duplicada |
 | 10 | Pagamentos | ⬜ | Pix + cartão na conta da lojista, webhook seguro, sandbox testado |
 | 11 | Entregas e frete | ⬜ | Regras próprias + frete grátis acima de X; depois Melhor Envio |

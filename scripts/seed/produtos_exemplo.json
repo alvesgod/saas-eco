@@ -1,0 +1,20 @@
+[
+ {"slug":"legging-essencial-cintura-alta","shape":"legging","short":"Legging Essencial","name":"Legging Essencial Cintura Alta","cat":"Leggings","price":14990,"compare":17990,"featured":true,
+  "desc":"Legging de cintura alta com tecido de compressão leve, que não fica transparente no agachamento.\n\n• Tecido: poliamida com elastano\n• Cós alto e largo que modela sem apertar\n• Tamanho único (veste do 36 ao 42)\n\nProduto de exemplo — edite com as informações reais.",
+  "variants":[{"color":"Marrom Café","hex":"#5B4636","stock":8},{"color":"Off-white","hex":"#EFE8DD","stock":5},{"color":"Preto","hex":"#1F1F1F","stock":10}]},
+ {"slug":"top-nadador-suporte-medio","shape":"top","short":"Top Nadador","name":"Top Nadador Suporte Médio","cat":"Tops","price":8990,"compare":null,"featured":true,
+  "desc":"Top com costas nadador e bojo removível, ideal para musculação, pilates e corrida leve.\n\n• Suporte médio\n• Secagem rápida\n• Tamanho único\n\nProduto de exemplo — edite com as informações reais.",
+  "variants":[{"color":"Marrom Café","hex":"#5B4636","stock":6},{"color":"Areia","hex":"#C8A27A","stock":4}]},
+ {"slug":"conjunto-short-e-top-seamless","shape":"conjunto","short":"Conjunto Seamless","name":"Conjunto Short + Top Seamless","cat":"Conjuntos","price":17990,"compare":null,"featured":true,
+  "desc":"Conjunto sem costura (seamless) com toque macio e ajuste perfeito ao corpo.\n\n• Short cintura alta + top com bojo\n• Tecido respirável\n• Tamanho único\n\nProduto de exemplo — edite com as informações reais.",
+  "variants":[{"color":"Off-white","hex":"#EFE8DD","stock":3},{"color":"Marrom Café","hex":"#5B4636","stock":2}]},
+ {"slug":"short-biker-compressao","shape":"short","short":"Short Biker","name":"Short Biker Compressão","cat":"Shorts","price":9990,"compare":null,"featured":false,
+  "desc":"Short biker com compressão firme e comprimento no meio da coxa, que não sobe durante o treino.\n\n• Cós duplo\n• Tecido com proteção UV\n• Tamanho único\n\nProduto de exemplo — edite com as informações reais.",
+  "variants":[{"color":"Preto","hex":"#1F1F1F","stock":7},{"color":"Marrom Café","hex":"#5B4636","stock":0}]},
+ {"slug":"macaquinho-fitness-alca-fina","shape":"macaquinho","short":"Macaquinho Fitness","name":"Macaquinho Fitness Alça Fina","cat":"Conjuntos","price":16990,"compare":19990,"featured":false,
+  "desc":"Macaquinho de peça única com alças finas reguláveis e bojo embutido. Prático para treinar e para o dia a dia.\n\n• Tecido de compressão leve\n• Tamanho único\n\nProduto de exemplo — edite com as informações reais.",
+  "variants":[{"color":"Areia","hex":"#C8A27A","stock":4}]},
+ {"slug":"jaqueta-corta-vento-leve","shape":"jaqueta","short":"Jaqueta Corta-Vento","name":"Jaqueta Corta-Vento Leve","cat":"Casacos","price":21990,"compare":null,"featured":false,
+  "desc":"Jaqueta corta-vento leve e dobrável, perfeita para treinos ao ar livre e dias frescos.\n\n• Repele água leve\n• Bolsos laterais com zíper\n• Tamanho único\n\nProduto de exemplo — edite com as informações reais.",
+  "variants":[{"color":"Off-white","hex":"#EFE8DD","stock":2},{"color":"Preto","hex":"#1F1F1F","stock":3}]}
+]

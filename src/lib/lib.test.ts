@@ -67,3 +67,21 @@ describe('endereço da loja', () => {
     expect(storeSlugFromHost('lojafacil-saas.netlify.app', '')).toBeNull()
   })
 })
+
+import { whatsappLink, normalizeSearch } from '@/features/loja/data'
+import { normalizeInstagram, onlyDigits } from '@/features/painel/StoreSettings'
+
+describe('loja pública', () => {
+  it('monta link do WhatsApp com DDI do Brasil', () => {
+    expect(whatsappLink('62999998888', 'Oi!')).toBe('https://wa.me/5562999998888?text=Oi!')
+    expect(whatsappLink('5562999998888', 'a b')).toBe('https://wa.me/5562999998888?text=a%20b')
+  })
+  it('busca ignora acentos e maiúsculas', () => {
+    expect(normalizeSearch('Calça Térmica')).toBe('calca termica')
+  })
+  it('normaliza Instagram e telefone', () => {
+    expect(normalizeInstagram('https://www.instagram.com/olli.fit/')).toBe('olli.fit')
+    expect(normalizeInstagram('@olli.fit')).toBe('olli.fit')
+    expect(onlyDigits('(62) 99999-8888')).toBe('62999998888')
+  })
+})
