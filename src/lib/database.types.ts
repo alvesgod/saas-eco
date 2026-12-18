@@ -958,7 +958,18 @@ export type Database = {
         Args: { p_name: string; p_slug: string; p_template_code?: string }
         Returns: string
       }
+      get_public_order: { Args: { p_token: string }; Returns: Json }
       is_slug_available: { Args: { p_slug: string }; Returns: boolean }
+      place_order: {
+        Args: {
+          p_customer: Json
+          p_delivery: Json
+          p_items: Json
+          p_notes?: string
+          p_store_slug: string
+        }
+        Returns: Json
+      }
       publish_store: { Args: { p_store_id: string }; Returns: undefined }
     }
     Enums: {

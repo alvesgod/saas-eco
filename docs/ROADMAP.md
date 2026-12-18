@@ -11,10 +11,10 @@ Legenda: ✅ feito e testado · 🟡 em andamento · ⬜ a fazer
 | 5 | Painel da lojista | ✅ | Início, Produtos, Configurações (WhatsApp, Instagram, frete grátis, cores, logo) — teste ponta a ponta |
 | 6 | Templates e personalização | 🟡 | Cores e logo ✅ · falta: layouts distintos por modelo, banners |
 | 7 | Produtos e estoque | ✅ | Até 10 fotos (reduzidas no celular), capa, cores/tamanhos, estoque, categorias, destaque, preço “de” |
-| 8 | Loja pública | 🟡 | Vitrine, destaques, categorias, busca, página do produto, cores/esgotado, compra pelo WhatsApp ✅ · falta: prévia do link no WhatsApp, páginas de políticas da loja |
-| 9 | Carrinho e pedidos | ⬜ | Pedido criado no servidor, estoque baixado sem venda duplicada |
+| 8 | Loja pública | 🟡 | Vitrine, banners, categorias, destaques, busca/ordenação, página do produto, cores/esgotado ✅ · falta: prévia do link no WhatsApp, páginas de políticas da loja |
+| 9 | Carrinho e pedidos | ✅ | Sacola, finalizar (dados + entrega/retirada), pedido criado no servidor com preço recalculado, link do pedido, envio pelo WhatsApp; painel de pedidos; estoque baixa ao confirmar e volta ao cancelar; limite anti-abuso |
 | 10 | Pagamentos | ⬜ | Pix + cartão na conta da lojista, webhook seguro, sandbox testado |
-| 11 | Entregas e frete | ⬜ | Regras próprias + frete grátis acima de X; depois Melhor Envio |
+| 11 | Entregas e frete | 🟡 | Frete fixo ou a combinar, retirada, frete grátis acima de X ✅ · falta: cálculo automático (Melhor Envio) |
 | 12 | Assinaturas | ⬜ | Cobrança recorrente do LojaFácil, bloqueio por inadimplência |
 | 13 | E-mails e notificações | ⬜ | Pedido recebido/pago/enviado (Resend) |
 | 14 | Testes de segurança | ⬜ | Revisão completa, backup externo + restauração testada |

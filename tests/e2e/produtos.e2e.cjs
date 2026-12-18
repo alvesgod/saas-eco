@@ -35,9 +35,27 @@ let P;
   await v.screenshot({ path: require('os').tmpdir() + '/vitrine.png' });
   await v.getByRole('link', { name: /Legging Teste/ }).first().click();
   await v.getByRole('heading', { name: 'Legging Teste' }).waitFor();
-  const href = await v.getByRole('link', { name: 'Comprar pelo WhatsApp' }).getAttribute('href');
-  if (!href.startsWith('https://wa.me/5562999998888?text=')) throw new Error('link whatsapp errado: ' + href); ok('botão de WhatsApp com mensagem do pedido');
+  const href = await v.getByRole('link', { name: /Fale com a loja no WhatsApp/ }).getAttribute('href');
+  if (!href.startsWith('https://wa.me/5562999998888?text=')) throw new Error('link whatsapp errado: ' + href); ok('link de dúvidas no WhatsApp da loja');
   await v.getByRole('radio', { name: /Preto \(esgotado\)/ }).click(); await v.getByText('Esgotado nesta opção').waitFor(); ok('cor sem estoque aparece como esgotada');
+  // compra: sacola -> finalizar -> pedido
+  await v.getByRole('radio', { name: /Marrom/ }).click(); await v.getByRole('button', { name: 'Adicionar à sacola' }).click();
+  await v.getByRole('link', { name: 'Ver sacola (1)' }).click(); await v.getByText('Subtotal').waitFor(); ok('produto vai para a sacola');
+  await v.getByRole('button', { name: /Aumentar/ }).click(); await v.getByText('R$ 299,80').waitFor(); ok('quantidade ajusta o subtotal');
+  await v.getByRole('link', { name: 'Finalizar pedido' }).click();
+  await v.getByLabel('Nome').fill('Maria Teste'); await v.getByLabel('WhatsApp com DDD').fill('(61) 98888-7777');
+  await v.getByLabel('CEP').fill('73800-000'); await v.getByLabel('Rua').fill('Rua das Flores'); await v.getByLabel('Número').fill('100');
+  await v.getByLabel('Cidade').fill('Formosa'); await v.getByLabel('UF').fill('GO');
+  await v.getByRole('button', { name: 'Enviar pedido' }).click(); await v.getByRole('heading', { name: 'Pedido recebido!' }).waitFor({ timeout: 20000 });
+  const wa2 = await v.getByRole('link', { name: 'Enviar pedido pelo WhatsApp' }).getAttribute('href');
+  if (!wa2.includes('5562999998888') || !decodeURIComponent(wa2).includes('#1')) throw new Error('whatsapp do pedido errado: ' + wa2);
+  ok('pedido #1 criado e mensagem pronta para o WhatsApp da loja');
+  await v.screenshot({ path: require('os').tmpdir() + '/pedido.png', fullPage: true });
+  // painel: pedido aparece e confirmação baixa estoque
+  await p.getByRole('link', { name: 'Pedidos' }).click(); await p.getByText('#1 · Maria Teste').click();
+  await p.getByRole('button', { name: 'Confirmar pagamento' }).click(); await p.getByText('Pagamento confirmado').waitFor(); ok('lojista confirma o pedido no painel');
+  await p.getByRole('link', { name: 'Produtos' }).click(); await p.getByText('3 em estoque').waitFor(); ok('confirmar pedido baixou o estoque (5 → 3)');
+  await p.getByText('Legging Teste ★').click(); await p.getByLabel('Preço (R$)').waitFor();
   await v.screenshot({ path: require('os').tmpdir() + '/produto.png' });
   const r = await v.goto(B + '/loja/nao-existe-xyz'); await v.getByText('Loja não encontrada').waitFor(); ok('loja inexistente mostra aviso');
   // banners: cadastrar, ver na vitrine, link para a categoria, excluir

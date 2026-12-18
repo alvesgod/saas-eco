@@ -12,6 +12,8 @@ const MAP: Array<[RegExp, string]> = [
 
 export function friendlyError(err: unknown): string {
   const msg = err instanceof Error ? err.message : typeof err === 'object' && err && 'message' in err ? String((err as { message: unknown }).message) : String(err)
+  // Mensagens de regra de negócio vindas do banco (raise ... errcode P0001) já são escritas para a cliente
+  if (typeof err === 'object' && err && 'code' in err && (err as { code: unknown }).code === 'P0001') return msg
   for (const [re, text] of MAP) if (re.test(msg)) return text
   return 'Algo deu errado. Tente de novo em instantes.'
 }

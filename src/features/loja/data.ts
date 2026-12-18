@@ -3,7 +3,8 @@ import { supabase } from '@/lib/supabase'
 export type PublicStore = {
   id: string; name: string; slug: string; status: string; logo_path: string | null
   theme: { primary?: string; secondary?: string; accent?: string; radius?: string }
-  settings: { whatsapp?: string; instagram?: string; free_shipping_threshold_cents?: number; tagline?: string }
+  settings: { whatsapp?: string; instagram?: string; free_shipping_threshold_cents?: number; tagline?: string
+    shipping?: { pickup_enabled?: boolean; pickup_address?: string; delivery_fee_cents?: number; delivery_note?: string } }
   template: { code: string } | null
 }
 export type PublicBanner = { id: string; image_path: string; title: string | null; subtitle: string | null; button_label: string | null; link_url: string | null }

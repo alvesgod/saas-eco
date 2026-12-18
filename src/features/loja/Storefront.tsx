@@ -7,6 +7,8 @@ import {
   bannerHref, loadStorefront, normalizeSearch, whatsappLink,
   type PublicBanner, type PublicCategory, type PublicProduct, type PublicStore,
 } from './data'
+import { CartProvider, useCart } from './cart'
+import { CartPage, CheckoutPage, OrderPage } from './Checkout'
 
 type Data = NonNullable<Awaited<ReturnType<typeof loadStorefront>>>
 
@@ -52,6 +54,7 @@ export function Storefront({ slug }: { slug?: string }) {
   const h = headingStyle(data.store.template?.code)
 
   return (
+    <CartProvider storeId={data.store.id} products={data.products}>
     <div style={style} className="flex min-h-dvh flex-col bg-brand-bg text-neutral-900">
       {data.store.status !== 'active' && (
         <p className="bg-amber-100 p-2 text-center text-sm text-amber-900">Prévia: esta loja ainda não está no ar.</p>
@@ -62,12 +65,16 @@ export function Storefront({ slug }: { slug?: string }) {
         <Routes>
           <Route index element={<Home data={data} base={base} h={h} />} />
           <Route path="p/:productSlug" element={<ProductPage data={data} base={base} h={h} />} />
+          <Route path="sacola" element={<CartPage store={data.store} base={base} h={h} />} />
+          <Route path="finalizar" element={<CheckoutPage store={data.store} base={base} h={h} />} />
+          <Route path="pedido/:token" element={<OrderPage store={data.store} base={base} h={h} />} />
           <Route path="*" element={<Home data={data} base={base} h={h} />} />
         </Routes>
       </div>
       <StoreFooter data={data} base={base} h={h} />
       <FloatingWhatsApp store={data.store} />
     </div>
+    </CartProvider>
   )
 }
 
@@ -81,6 +88,7 @@ const Icon = {
   insta: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" /></>,
   left: <path d="m15 6-6 6 6 6" />,
   right: <path d="m9 6 6 6-6 6" />,
+  bag: <path d="M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2" />,
 }
 function Svg({ i, className = 'size-5' }: { i: keyof typeof Icon; className?: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>{Icon[i]}</svg>
@@ -138,6 +146,7 @@ function StoreHeader({ data, base, h }: { data: Data; base: string; h: CSSProper
         <Link to={home} className="flex justify-center">{logo}</Link>
         <div className="flex items-center justify-end gap-1">
           <button className="rounded-full p-2" onClick={() => setSearch((s) => !s)} aria-label="Buscar"><Svg i="search" /></button>
+          <CartButton base={base} />
           {store.settings.instagram && (
             <a className="hidden rounded-full p-2 md:block" href={`https://instagram.com/${store.settings.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Svg i="insta" /></a>
           )}
@@ -459,9 +468,19 @@ function StoreFooter({ data, base, h }: { data: Data; base: string; h: CSSProper
   )
 }
 
+function CartButton({ base }: { base: string }) {
+  const { count } = useCart()
+  return (
+    <Link to={`${base}/sacola`} className="relative rounded-full p-2" aria-label={`Sacola, ${count} ${count === 1 ? 'item' : 'itens'}`}>
+      <Svg i="bag" />
+      {count > 0 && <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold text-brand-bg">{count}</span>}
+    </Link>
+  )
+}
+
 function FloatingWhatsApp({ store }: { store: PublicStore }) {
   const location = useLocation()
-  if (!store.settings.whatsapp || location.pathname.includes('/p/')) return null
+  if (!store.settings.whatsapp || /\/(p|sacola|finalizar|pedido)(\/|$)/.test(location.pathname)) return null
   return (
     <a href={whatsappLink(store.settings.whatsapp, `Olá, ${store.name}! Vim pela loja on-line.`)} target="_blank" rel="noreferrer"
       aria-label="Falar no WhatsApp" className="fixed bottom-5 right-5 z-20 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105">
@@ -476,6 +495,9 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
   const p = data.products.find((x) => x.slug === productSlug)
   const [imgIdx, setImgIdx] = useState(0)
   const [variantId, setVariantId] = useState<string>('')
+  const [added, setAdded] = useState(false)
+  const cart = useCart()
+  useEffect(() => { setAdded(false) }, [variantId])
   useEffect(() => {
     if (!p) return
     document.title = `${p.name} · ${data.store.name}`
@@ -497,15 +519,26 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
   const off = p.compare_at_price_cents && p.compare_at_price_cents > price ? Math.round((1 - price / p.compare_at_price_cents) * 100) : 0
   const free = data.store.settings.free_shipping_threshold_cents
 
-  const buy = wa ? (
-    <a href={inStock ? whatsappLink(wa, message) : undefined} target="_blank" rel="noreferrer" aria-disabled={!inStock}
-      className={cn('flex h-13 items-center justify-center gap-2 rounded-brand bg-brand py-3.5 font-semibold text-brand-bg', !inStock && 'pointer-events-none opacity-40')}>
-      <WaLogo className="size-5" /> {inStock ? 'Comprar pelo WhatsApp' : 'Esgotado'}
+  const buy = (
+    <button type="button" disabled={!inStock || !variant} onClick={() => { cart.add(variant!.id); setAdded(true) }}
+      className="flex h-13 w-full items-center justify-center gap-2 rounded-brand bg-brand py-3.5 font-semibold text-brand-bg disabled:opacity-40">
+      <Svg i="bag" /> {inStock ? 'Adicionar à sacola' : 'Esgotado'}
+    </button>
+  )
+  const action = added ? (
+    <div className="flex gap-2" role="status">
+      <button type="button" onClick={() => setAdded(false)} className="h-13 flex-1 rounded-brand border border-brand py-3.5 text-sm font-semibold text-brand">Continuar comprando</button>
+      <Link to={`${base}/sacola`} className="flex h-13 flex-1 items-center justify-center rounded-brand bg-brand py-3.5 text-sm font-semibold text-brand-bg">Ver sacola ({cart.count})</Link>
+    </div>
+  ) : buy
+  const ask = wa ? (
+    <a href={whatsappLink(wa, message)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 text-sm underline">
+      <WaLogo className="size-4" /> Dúvidas? Fale com a loja no WhatsApp
     </a>
-  ) : <p className="rounded-brand bg-black/5 p-3 text-sm text-neutral-600">Compras on-line em breve.</p>
+  ) : null
 
   return (
-    <main className={cn("md:pb-10", wa ? "pb-28" : "pb-10")}>
+    <main className="pb-28 md:pb-10">
       <nav className="mx-auto max-w-6xl px-4 py-4 text-sm text-neutral-500" aria-label="Você está em">
         <Link to={base || '/'}>Início</Link>
         {cat && <> / <Link to={`${base || '/'}?c=${cat.slug}`}>{cat.name}</Link></>}
@@ -551,7 +584,8 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
           <p className={cn('text-sm', inStock ? 'text-emerald-700' : 'text-red-700')}>
             {inStock ? (variant!.stock <= 3 ? `Últimas ${variant!.stock} unidades` : 'Em estoque') : 'Esgotado nesta opção'}
           </p>
-          <div className="hidden md:block">{buy}</div>
+          <div className="hidden flex-col gap-3 md:flex">{action}{ask}</div>
+          <div className="md:hidden">{ask}</div>
           {free && (
             <p className="flex items-center gap-2 rounded-brand bg-white/70 p-3 text-sm text-neutral-700"><Svg i="truck" /> Frete grátis em compras acima de {formatBRL(free)}</p>
           )}
@@ -571,9 +605,7 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
           </div>
         </section>
       )}
-      {wa
-        ? <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/10 bg-brand-bg/95 p-3 backdrop-blur md:hidden">{buy}</div>
-        : <div className="mx-auto mt-6 max-w-6xl px-4 md:hidden">{buy}</div>}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/10 bg-brand-bg/95 p-3 backdrop-blur md:hidden">{action}</div>
     </main>
   )
 }

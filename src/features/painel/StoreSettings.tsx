@@ -10,7 +10,8 @@ import { useStore } from './StoreContext'
 import type { Json } from '@/lib/database.types'
 
 type Theme = { primary?: string; secondary?: string; accent?: string; [k: string]: unknown }
-type Settings = { whatsapp?: string; instagram?: string; tagline?: string; free_shipping_threshold_cents?: number; [k: string]: unknown }
+type Shipping = { pickup_enabled?: boolean; pickup_address?: string; delivery_fee_cents?: number; delivery_note?: string }
+type Settings = { whatsapp?: string; instagram?: string; tagline?: string; shipping?: Shipping; free_shipping_threshold_cents?: number; [k: string]: unknown }
 
 export function onlyDigits(s: string) { return s.replace(/\D/g, '') }
 export function normalizeInstagram(s: string) { return s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '') }
@@ -25,6 +26,10 @@ export function StoreSettings() {
   const [instagram, setInstagram] = useState('')
   const [tagline, setTagline] = useState('')
   const [freeShip, setFreeShip] = useState('')
+  const [fee, setFee] = useState('')
+  const [feeNote, setFeeNote] = useState('')
+  const [pickup, setPickup] = useState(false)
+  const [pickupAddr, setPickupAddr] = useState('')
   const [logoPath, setLogoPath] = useState<string | null>(null)
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null)
@@ -38,6 +43,9 @@ export function StoreSettings() {
       setName(data.name); setTheme((data.theme ?? {}) as Theme); setSettings(s); setLogoPath(data.logo_path)
       setWhatsapp(s.whatsapp ?? ''); setInstagram(s.instagram ?? ''); setTagline(s.tagline ?? '')
       setFreeShip(s.free_shipping_threshold_cents ? formatBRL(s.free_shipping_threshold_cents).replace(/^R\$\s?/, '') : '')
+      const sh = s.shipping ?? {}
+      setFee(sh.delivery_fee_cents != null ? formatBRL(sh.delivery_fee_cents).replace(/^R\$\s?/, '') : '')
+      setFeeNote(sh.delivery_note ?? ''); setPickup(Boolean(sh.pickup_enabled)); setPickupAddr(sh.pickup_address ?? '')
       setLoaded(true)
     })
   }, [store.id])
@@ -49,6 +57,8 @@ export function StoreSettings() {
     if (wa && (wa.length < 10 || wa.length > 13)) return setMsg({ tone: 'error', text: 'WhatsApp inválido. Use DDD + número, ex.: (62) 99999-9999.' })
     const fs = freeShip.trim() ? parseBRL(freeShip) : null
     if (freeShip.trim() && fs === null) return setMsg({ tone: 'error', text: 'Valor de frete grátis inválido. Ex.: 399,00' })
+    const feeCents = fee.trim() ? parseBRL(fee) : null
+    if (fee.trim() && feeCents === null) return setMsg({ tone: 'error', text: 'Valor do frete inválido. Ex.: 15,00' })
     setBusy(true)
     try {
       let logo_path = logoPath
@@ -57,7 +67,9 @@ export function StoreSettings() {
         if (logoPath) await supabase.storage.from(BUCKET).remove([logoPath])
       }
       const newSettings: Settings = { ...settings, whatsapp: wa || undefined, instagram: normalizeInstagram(instagram) || undefined, tagline: tagline.trim().slice(0, 140) || undefined,
-        free_shipping_threshold_cents: fs ?? undefined }
+        free_shipping_threshold_cents: fs ?? undefined,
+        shipping: { delivery_fee_cents: feeCents ?? undefined, delivery_note: feeNote.trim().slice(0, 80) || undefined,
+          pickup_enabled: pickup, pickup_address: pickupAddr.trim().slice(0, 200) || undefined } }
       const { error } = await supabase.from('stores').update({ name: name.trim(), theme: theme as NonNullable<Json>, settings: JSON.parse(JSON.stringify(newSettings)) as NonNullable<Json>, logo_path }).eq('id', store.id)
       if (error) throw error
       setLogoPath(logo_path); setLogoFile(null); setSettings(newSettings)
@@ -108,6 +120,16 @@ export function StoreSettings() {
           hint="As clientes fecham o pedido por aqui enquanto o pagamento on-line não está ativo." />
         <Field label="Instagram" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@sualoja" />
         <Field label="Frete grátis acima de (R$)" value={freeShip} onChange={(e) => setFreeShip(e.target.value)} inputMode="decimal" placeholder="399,00" hint="Deixe em branco se não oferecer." />
+      </section>
+      <section className="flex flex-col gap-4">
+        <h2 className="font-medium">Entrega</h2>
+        <Field label="Valor do frete (R$)" value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" placeholder="15,00"
+          hint="Valor único para entregas. Em branco = frete a combinar com a cliente pelo WhatsApp." />
+        <Field label="Informação sobre a entrega (opcional)" value={feeNote} onChange={(e) => setFeeNote(e.target.value)} maxLength={80} placeholder="Envio em até 2 dias úteis" />
+        <label className="flex items-center gap-3 text-sm">
+          <input type="checkbox" className="size-5" checked={pickup} onChange={(e) => setPickup(e.target.checked)} /> Cliente pode retirar o pedido com a loja
+        </label>
+        {pickup && <Field label="Onde retirar" value={pickupAddr} onChange={(e) => setPickupAddr(e.target.value)} maxLength={200} placeholder="Centro de Formosa — combinamos pelo WhatsApp" />}
       </section>
       <Button type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar configurações'}</Button>
     </form>
