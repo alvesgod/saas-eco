@@ -7,6 +7,7 @@ import { storeUrl } from '@/lib/tenant'
 import { friendlyError } from '@/lib/errors'
 import { isValidSlug, slugify } from '@/lib/slug'
 import { cn } from '@/lib/utils'
+import { EMPRESA } from '@/config/empresa'
 
 type Template = { code: string; name: string; description: string | null; default_theme: Record<string, string> }
 type SlugState = 'idle' | 'checking' | 'ok' | 'taken' | 'invalid'
@@ -99,6 +100,13 @@ export function NewStoreWizard({ onCreated }: { onCreated: () => void }) {
             <Button type="submit" className="flex-1" disabled={busy || !template}>{busy ? 'Criando…' : 'Criar minha loja'}</Button>
           </div>
         </form>
+      )}
+      {EMPRESA.whatsappContato && (
+        <p className="text-center text-sm text-neutral-500">
+          Prefere que a gente monte para você?{' '}
+          <a className="font-medium text-neutral-900 underline" target="_blank" rel="noreferrer"
+            href={`https://wa.me/55${EMPRESA.whatsappContato}?text=${encodeURIComponent('Oi! Quero que vocês montem minha loja na LojaFácil.')}`}>Fale com a gente no WhatsApp</a>
+        </p>
       )}
     </main>
   )

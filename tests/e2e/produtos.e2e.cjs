@@ -10,7 +10,7 @@ let P;
   await p.getByRole('button', { name: 'Entrar' }).click();
   await p.getByLabel('Nome da loja').fill('Loja Produtos E2E'); await p.getByText('Endereço disponível ✓').waitFor();
   await p.getByRole('button', { name: 'Continuar' }).click(); await p.getByRole('button', { name: 'Criar minha loja' }).click();
-  await p.getByRole('button', { name: 'Colocar loja no ar' }).click(); await p.getByText('No ar').waitFor(); ok('loja criada e publicada');
+  await p.getByRole('button', { name: 'Colocar loja no ar' }).click(); await p.getByText('No ar', { exact: true }).waitFor(); ok('loja criada e publicada');
   await p.getByRole('link', { name: 'Configurações' }).click();
   await p.getByLabel('WhatsApp da loja').fill('(62) 99999-8888'); await p.getByLabel('Frete grátis acima de (R$)').fill('399,00');
   await p.getByRole('button', { name: 'Salvar configurações' }).click(); await p.getByText('Configurações salvas.').waitFor(); ok('WhatsApp e frete grátis salvos');

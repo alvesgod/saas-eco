@@ -929,20 +929,27 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
+          current_period_end: string
           id: string
           name: string
           orders: number
           owner_email: string
           owner_name: string
           plan_code: string
+          plan_price_cents: number
           products: number
           slug: string
           status: Database["public"]["Enums"]["store_status"]
+          store_whatsapp: string
           subscription_status: Database["public"]["Enums"]["subscription_status"]
           trial_ends_at: string
         }[]
       }
       admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_register_payment: {
+        Args: { p_months?: number; p_store_id: string }
+        Returns: string
+      }
       admin_set_store_plan: {
         Args: { p_plan_code: string; p_store_id: string }
         Returns: undefined
@@ -950,6 +957,14 @@ export type Database = {
       admin_set_store_status: {
         Args: {
           p_status: Database["public"]["Enums"]["store_status"]
+          p_store_id: string
+        }
+        Returns: undefined
+      }
+      admin_set_subscription: {
+        Args: {
+          p_due?: string
+          p_status: Database["public"]["Enums"]["subscription_status"]
           p_store_id: string
         }
         Returns: undefined

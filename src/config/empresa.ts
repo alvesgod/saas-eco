@@ -17,7 +17,7 @@ export const EMPRESA = {
   cidadeUf: 'Formosa/GO',
   emailContato: 'diogorhlima@gmail.com',
   /** WhatsApp comercial (só dígitos, com DDD). Vazio = página de vendas usa o e-mail. */
-  whatsappContato: '',
+  whatsappContato: '61996111021',
   /** E-mail para pedidos de titulares de dados (LGPD) */
   emailPrivacidade: 'diogorhlima@gmail.com',
   /** Comarca para resolver disputas */

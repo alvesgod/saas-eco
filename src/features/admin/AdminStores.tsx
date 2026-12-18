@@ -4,6 +4,16 @@ import type { Database } from '@/lib/database.types'
 import { friendlyError } from '@/lib/errors'
 import { Notice } from '@/components/ui/notice'
 import { cn } from '@/lib/utils'
+import { ADMIN_STORE_KEY } from '@/features/painel/useMyStores'
+
+type Sub = Database['public']['Enums']['subscription_status']
+const SUB_LABEL: Record<Sub, string> = { trialing: 'Mês grátis/teste', active: 'Em dia', past_due: 'Atrasada', cancelled: 'Cancelada' }
+const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '—')
+
+/** Data a cobrar: fim do teste (se em teste) ou fim do período pago. */
+function dueOf(r: Row) { return r.subscription_status === 'trialing' ? r.trial_ends_at : r.current_period_end }
+function isLate(r: Row) { const d = dueOf(r); return !!d && r.subscription_status !== 'cancelled' && new Date(d) < new Date() }
 
 type Row = Database['public']['Functions']['admin_list_stores']['Returns'][number]
 type Status = Database['public']['Enums']['store_status']
@@ -47,6 +57,33 @@ export function AdminStores() {
     void load()
   }
 
+  function openStore(r: Row) {
+    sessionStorage.setItem(ADMIN_STORE_KEY, r.id)
+    window.location.assign('/painel')
+  }
+  async function pay(r: Row) {
+    const m = prompt(`Pagamento recebido de "${r.name}". Quantos meses ele cobre?`, '1')
+    if (!m) return
+    const { data, error } = await supabase.rpc('admin_register_payment', { p_store_id: r.id, p_months: Number(m) })
+    setMsg(error ? { tone: 'error', text: friendlyError(error) } : { tone: 'success', text: `"${r.name}": pago. Próximo vencimento ${fmt(data)}.` })
+    void load()
+  }
+  async function setSub(r: Row, status: Sub) {
+    let due: string | null = null
+    if (status === 'trialing') {
+      due = prompt('Grátis até (AAAA-MM-DD)?', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10))
+      if (!due) return
+    }
+    const { error } = await supabase.rpc('admin_set_subscription', { p_store_id: r.id, p_status: status, p_due: due ?? undefined })
+    setMsg(error ? { tone: 'error', text: friendlyError(error) } : { tone: 'success', text: `"${r.name}": ${SUB_LABEL[status]}.` })
+    void load()
+  }
+  function chargeLink(r: Row) {
+    const msg = `Oi! Aqui é da LojaFácil 😊 A mensalidade da sua loja "${r.name}" (${brl(r.plan_price_cents ?? 0)}) vence em ${fmt(dueOf(r))}. ` +
+      `Posso te mandar o Pix?`
+    return `https://wa.me/55${(r.store_whatsapp ?? '').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`
+  }
+
   if (!rows) return msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : <p className="text-neutral-500">Carregando…</p>
   return (
     <div className="flex flex-col gap-4">
@@ -65,8 +102,23 @@ export function AdminStores() {
               <p className="truncate text-sm text-neutral-500">{r.slug} · {r.owner_name || 'sem nome'} · {r.owner_email}</p>
               <p className="text-xs text-neutral-500">
                 {r.products} produtos · {r.orders} pedidos · desde {new Date(r.created_at).toLocaleDateString('pt-BR')}
-                {r.subscription_status === 'trialing' && ' · em teste'}
               </p>
+              <p className={cn('text-xs', isLate(r) ? 'font-medium text-red-700' : 'text-neutral-600')}>
+                Mensalidade {brl(r.plan_price_cents ?? 0)} · {r.subscription_status ? SUB_LABEL[r.subscription_status] : 'sem assinatura'}
+                {' · '}vence {fmt(dueOf(r))}{isLate(r) && ' · VENCIDA'}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2 text-sm">
+                <button className="rounded-lg border px-2 py-1" onClick={() => openStore(r)}>Acessar loja</button>
+                <button className="rounded-lg border border-emerald-300 px-2 py-1 text-emerald-800" onClick={() => pay(r)}>Registrar pagamento</button>
+                {r.store_whatsapp && <a className="rounded-lg border px-2 py-1" href={chargeLink(r)} target="_blank" rel="noreferrer">Cobrar no WhatsApp</a>}
+                <select aria-label={`Assinatura de ${r.name}`} value="" onChange={(e) => e.target.value && setSub(r, e.target.value as Sub)}
+                  className="rounded-lg border px-2 py-1">
+                  <option value="">Mudar assinatura…</option>
+                  <option value="trialing">Dar período grátis</option>
+                  <option value="past_due">Marcar atrasada</option>
+                  <option value="cancelled">Cancelar assinatura</option>
+                </select>
+              </div>
             </div>
             <div className="flex gap-2">
               <select aria-label={`Plano de ${r.name}`} value={r.plan_code ?? ''} onChange={(e) => setPlan(r, e.target.value)}

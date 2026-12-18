@@ -307,7 +307,7 @@ function Implantacao() {
           </p>
         </div>
         <div className="flex flex-col justify-center gap-3">
-          <p className="text-sm" style={{ color: C.muted }}>Serviço à parte, com valor combinado conforme a quantidade de produtos.</p>
+          <p className="text-sm" style={{ color: C.muted }}>Serviço à parte, com valor combinado conforme a quantidade de produtos. Para as fundadoras, a implantação é grátis.</p>
           <Cta to={contatoHref('Quero a implantação assistida da LojaFácil')}>Quero ajuda para montar</Cta>
         </div>
       </div>
