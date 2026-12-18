@@ -162,7 +162,7 @@ function PhoneMock() {
 }
 
 function Trust() {
-  const t = ['Funciona no celular', 'Dados no Brasil (São Paulo)', 'Cada loja isolada e protegida', 'Sem porcentagem sobre as suas vendas']
+  const t = ['Funciona no celular', 'Banco de dados no Brasil', 'Cada loja isolada e protegida', 'Sem porcentagem sobre as suas vendas']
   return (
     <div className="border-y" style={{ borderColor: C.line, background: '#fff' }}>
       <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 py-6 text-center text-sm md:grid-cols-4" style={{ color: C.muted }}>
@@ -199,7 +199,7 @@ function Pains() {
 function Steps() {
   const s = [
     ['Crie sua conta', 'Nome, e-mail e senha. Leva menos de um minuto.'],
-    ['Escolha o visual', 'Escolha um dos 4 modelos e coloque as cores e o logo da sua marca.'],
+    ['Escolha o visual', 'Escolha um dos 5 modelos e coloque as cores e o logo da sua marca.'],
     ['Cadastre e compartilhe', 'Fotos direto do celular, cores, tamanhos e estoque. Depois é só colocar o link na bio.'],
   ]
   return (
@@ -224,13 +224,15 @@ function Steps() {
 function Features() {
   const now = [
     ['Produtos completos', 'Até 10 fotos por produto, cores, tamanhos, estoque e preço "de/por".'],
-    ['Pedido no WhatsApp', 'A cliente escolhe a cor e o pedido chega pronto na sua conversa.'],
+    ['Sacola e pedidos', 'A cliente monta a sacola, finaliza e o pedido numerado chega pronto no seu WhatsApp.'],
+    ['Painel de pedidos', 'Confirme, marque como enviado e o estoque baixa sozinho.'],
     ['Sua marca', 'Logo, 3 cores e link do Instagram. A loja tem a sua cara.'],
-    ['Vitrine que vende', 'Destaques, categorias, busca e aviso de produto esgotado.'],
-    ['Frete grátis', 'Faixa automática de frete grátis acima do valor que você definir.'],
+    ['Vitrine que vende', 'Banners, destaques, novidades, categorias, busca e aviso de esgotado.'],
+    ['Políticas prontas', 'Trocas, entrega e dados do vendedor já no formato que a lei pede.'],
+    ['Frete e retirada', 'Frete fixo ou a combinar, retirada com você e frete grátis acima de um valor.'],
     ['Painel no celular', 'Cadastre produtos e altere preços de onde estiver.'],
   ]
-  const soon = ['Carrinho e checkout', 'Pix e cartão parcelado', 'Cálculo de frete (Correios)', 'Cupons de desconto', 'E-mails automáticos de pedido', 'Domínio próprio']
+  const soon = ['Pagamento on-line (Pix e cartão)', 'Cálculo automático de frete', 'Cupons de desconto', 'E-mails automáticos de pedido', 'Domínio próprio']
   return (
     <Section id="recursos">
       <div className="max-w-2xl">
@@ -262,6 +264,7 @@ function Templates() {
     ['Minimal', 'Visual limpo e moderno', ['#111111', '#FFFFFF', '#9CA3AF']],
     ['Boutique', 'Identidade expressiva', ['#7A2E4D', '#FFF5F7', '#E8A0B4']],
     ['Active', 'Moda fitness e esportiva', ['#5B4636', '#F7F3EE', '#C8A27A']],
+    ['Brilho', 'Bijuterias e semijoias', ['#1C1917', '#FFFFFF', '#B8945A']],
   ] as const
   return (
     <div style={{ background: '#fff' }}>
@@ -271,7 +274,7 @@ function Templates() {
           <H2>Comece com um modelo e deixe com a sua cara.</H2>
           <p className="mt-4" style={{ color: C.muted }}>Você pode mudar as cores e o logo quando quiser.</p>
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
           {t.map(([n, d, cs]) => (
             <div key={n} className="overflow-hidden rounded-2xl border" style={{ borderColor: C.line }}>
               <div className="flex h-32 items-end gap-2 p-4" style={{ background: cs[1] }}>
@@ -313,7 +316,7 @@ function Implantacao() {
 }
 
 function Pricing() {
-  const base = ['Todos os 4 modelos', 'Pedidos pelo WhatsApp', 'Logo e cores da marca', 'Painel no celular', 'Atualizações incluídas']
+  const base = ['Todos os modelos', 'Sacola e pedidos pelo WhatsApp', 'Logo e cores da marca', 'Painel no celular', 'Atualizações incluídas']
   const plans = [
     { n: 'Essencial', p: '99', d: 'Para quem está começando', f: ['Até 100 produtos', ...base], hl: false },
     { n: 'Profissional', p: '149', d: 'Para quem quer crescer', f: ['Produtos ilimitados', ...base, 'Domínio próprio (em breve)'], hl: true },
@@ -353,7 +356,7 @@ function Faq() {
   const q = [
     ['Preciso saber mexer com tecnologia?', 'Não. Se você sabe postar no Instagram, sabe usar a LojaFácil. E, se travar, pode contratar a implantação assistida.'],
     ['Funciona no celular?', 'Sim. A loja e o painel foram feitos primeiro para o celular.'],
-    ['Como eu recebo o dinheiro das vendas?', 'Hoje o pedido chega no seu WhatsApp e você combina o pagamento direto com a cliente. O pagamento on-line (Pix e cartão) está em desenvolvimento e vai cair direto na sua conta do meio de pagamento, sem passar pela LojaFácil.'],
+    ['Como eu recebo o dinheiro das vendas?', 'Hoje a cliente finaliza o pedido na loja, ele chega no seu WhatsApp e você combina o pagamento (Pix ou cartão) direto com ela. O pagamento on-line está em desenvolvimento: você vai conectar a sua própria conta do Mercado Pago com um clique, e o dinheiro cai direto nela, sem passar pela LojaFácil.'],
     ['A LojaFácil cobra porcentagem das vendas?', 'Não. Você paga só a mensalidade do plano. Quando o pagamento on-line chegar, o meio de pagamento escolhido cobra as taxas dele.'],
     ['Posso cancelar quando quiser?', 'Sim, sem multa. O acesso continua até o fim do período já pago.'],
     ['Meus dados e os das minhas clientes ficam seguros?', 'Os dados ficam em servidores no Brasil, e cada loja é isolada das outras. Nenhuma lojista vê os dados de outra. Seguimos a LGPD; veja a Política de Privacidade.'],

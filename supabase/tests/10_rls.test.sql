@@ -130,7 +130,7 @@ select set_config('request.jwt.claims', '', false);
 select tests.ok((select count(*) = 1 from public.stores), 'anônimo vê loja ativa');
 select tests.ok((select count(*) = 1 from public.products), 'anônimo vê só produto publicado (não rascunho)');
 select tests.ok((select count(*) = 1 from public.product_variants), 'anônimo vê variações do produto publicado');
-select tests.ok((select count(*) = 4 from public.templates), 'anônimo vê templates');
+select tests.ok((select count(*) = 5 from public.templates), 'anônimo vê templates');
 select tests.throws($$select * from public.coupons$$, 'anônimo não lê cupons');
 select tests.throws($$select * from public.orders$$, 'anônimo não lê pedidos');
 select tests.throws($$select * from public.customers$$, 'anônimo não lê clientes');

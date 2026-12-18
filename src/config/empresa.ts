@@ -29,7 +29,7 @@ export const EMPRESA = {
 }
 
 /** Data da versão vigente dos Termos/Privacidade. Mudou o texto? Mude a data. */
-export const TERMOS_VERSAO = '2026-12-13'
+export const TERMOS_VERSAO = '2026-12-18'
 
 export function identificacaoEmpresa(): string {
   return EMPRESA.tipo === 'pessoa_juridica'

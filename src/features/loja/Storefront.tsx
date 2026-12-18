@@ -7,6 +7,7 @@ import {
   bannerHref, loadStorefront, normalizeSearch, whatsappLink,
   type PublicBanner, type PublicCategory, type PublicProduct, type PublicStore,
 } from './data'
+import { findPage, POLICY_SLUGS } from './policies'
 import { CartProvider, useCart } from './cart'
 import { CartPage, CheckoutPage, OrderPage } from './Checkout'
 
@@ -23,6 +24,7 @@ function headingStyle(code?: string): CSSProperties {
   switch (code) {
     case 'elegance': return { fontFamily: SERIF, letterSpacing: '.01em' }
     case 'boutique': return { fontFamily: SERIF, fontStyle: 'italic' }
+    case 'brilho': return { fontFamily: SERIF, fontWeight: 400, letterSpacing: '.06em', textTransform: 'uppercase' }
     case 'active': return { fontFamily: SANS, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }
     default: return { fontFamily: SANS, fontWeight: 600, letterSpacing: '-.01em' }
   }
@@ -50,6 +52,7 @@ export function Storefront({ slug }: { slug?: string }) {
     '--brand-primary': t.primary ?? '#111111', '--brand-secondary': t.secondary ?? '#ffffff',
     '--brand-accent': t.accent ?? t.primary ?? '#111111', '--brand-radius': t.radius ?? '0.5rem',
     '--heading-font': headingStyle(data.store.template?.code).fontFamily,
+    '--card-aspect': data.store.template?.code === 'brilho' ? '1 / 1' : '3 / 4',
   } as CSSProperties
   const h = headingStyle(data.store.template?.code)
 
@@ -65,6 +68,7 @@ export function Storefront({ slug }: { slug?: string }) {
         <Routes>
           <Route index element={<Home data={data} base={base} h={h} />} />
           <Route path="p/:productSlug" element={<ProductPage data={data} base={base} h={h} />} />
+          <Route path="pagina/:pageSlug" element={<StorePage data={data} base={base} h={h} />} />
           <Route path="sacola" element={<CartPage store={data.store} base={base} h={h} />} />
           <Route path="finalizar" element={<CheckoutPage store={data.store} base={base} h={h} />} />
           <Route path="pedido/:token" element={<OrderPage store={data.store} base={base} h={h} />} />
@@ -88,6 +92,7 @@ const Icon = {
   insta: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" /></>,
   left: <path d="m15 6-6 6 6 6" />,
   right: <path d="m9 6 6 6-6 6" />,
+  swap: <path d="M7 7h11l-3-3M17 17H6l3 3" />,
   bag: <path d="M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2" />,
 }
 function Svg({ i, className = 'size-5' }: { i: keyof typeof Icon; className?: string }) {
@@ -214,6 +219,15 @@ function Home({ data, base, h }: { data: Data; base: string; h: CSSProperties })
           </div>
         </Shelf>
       )}
+      {!filtering && data.products.length >= 12 && (
+        <Shelf title="Novidades" h={h}>
+          <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0">
+            {[...data.products].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8).map((p) => (
+              <div key={p.id} className="w-[44%] shrink-0 snap-start md:w-auto"><ProductCard p={p} base={base} /></div>
+            ))}
+          </div>
+        </Shelf>
+      )}
       <section id="produtos" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h2 className="text-2xl text-brand md:text-3xl" style={h}>{q ? `Resultados para "${q}"` : category?.name ?? 'Todos os produtos'}</h2>
@@ -323,7 +337,7 @@ function FallbackHero({ data, h }: { data: Data; h: CSSProperties }) {
         {covers.length > 0 && (
           <div className={cn('grid gap-3', covers.length === 1 ? 'grid-cols-1 md:mx-auto md:w-2/3' : covers.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
             {covers.map((c, k) => (
-              <img key={c.path} src={imageUrl(c.path)} alt="" className={cn('aspect-[3/4] w-full rounded-brand object-cover shadow-lg', covers.length === 3 && k === 1 && 'md:-translate-y-6')} />
+              <img key={c.path} src={imageUrl(c.path)} alt="" className={cn('aspect-[var(--card-aspect)] w-full rounded-brand object-cover shadow-lg', covers.length === 3 && k === 1 && 'md:-translate-y-6')} />
             ))}
           </div>
         )}
@@ -337,12 +351,13 @@ function Benefits({ store }: { store: PublicStore }) {
   const items = [
     free ? { i: 'truck' as const, t: 'Frete grátis', d: `Em compras acima de ${formatBRL(free)}` } : null,
     whatsapp ? { i: 'chat' as const, t: 'Atendimento personalizado', d: 'Tire suas dúvidas pelo WhatsApp' } : null,
+    { i: 'swap' as const, t: 'Compra segura', d: '7 dias para desistir da compra' },
     instagram ? { i: 'insta' as const, t: 'Novidades no Instagram', d: `@${instagram}` } : null,
-  ].filter(Boolean) as { i: 'truck' | 'chat' | 'insta'; t: string; d: string }[]
+  ].filter(Boolean).slice(0, 4) as { i: 'truck' | 'chat' | 'insta' | 'swap'; t: string; d: string }[]
   if (!items.length) return null
   return (
     <section className="mx-auto w-full max-w-6xl px-4">
-      <ul className={cn('grid gap-4 rounded-brand border border-black/10 bg-white/60 p-5', items.length === 3 ? 'md:grid-cols-3' : items.length === 2 ? 'md:grid-cols-2' : '')}>
+      <ul className={cn('grid gap-4 rounded-brand border border-black/10 bg-white/60 p-5', items.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : items.length === 3 ? 'md:grid-cols-3' : items.length === 2 ? 'md:grid-cols-2' : '')}>
         {items.map((x) => (
           <li key={x.t} className="flex items-center gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-bg"><Svg i={x.i} /></span>
@@ -397,7 +412,7 @@ function ProductCard({ p, base }: { p: PublicProduct; base: string }) {
   const colors = p.product_variants.filter((v, k, a) => v.color_hex && a.findIndex((x) => x.color_hex === v.color_hex) === k)
   return (
     <Link to={`${base}/p/${p.slug}`} className="group flex flex-col gap-2">
-      <span className="relative aspect-[3/4] overflow-hidden rounded-brand bg-black/5">
+      <span className="relative aspect-[var(--card-aspect)] overflow-hidden rounded-brand bg-black/5">
         {cover && <img src={imageUrl(cover.path)} alt={cover.alt ?? p.name} loading="lazy" className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]" />}
         {hover && <img src={imageUrl(hover.path)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition duration-500 md:group-hover:opacity-100" />}
         {soldOut
@@ -435,10 +450,11 @@ function InstagramBlock({ store, h }: { store: PublicStore; h: CSSProperties }) 
 // ---------------------------------------------------------------- rodapé
 function StoreFooter({ data, base, h }: { data: Data; base: string; h: CSSProperties }) {
   const { store, categories } = data
-  const { whatsapp, instagram, tagline } = store.settings
+  const { whatsapp, instagram, tagline, legal } = store.settings
+  const about = data.pages.find((p) => p.kind === 'about')
   return (
     <footer className="mt-8 border-t border-black/10 bg-white/50">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-4">
         <div>
           <p className="text-xl text-brand" style={h}>{store.name}</p>
           {tagline && <p className="mt-2 text-sm text-neutral-600">{tagline}</p>}
@@ -460,7 +476,21 @@ function StoreFooter({ data, base, h }: { data: Data; base: string; h: CSSProper
             </ul>
           </div>
         )}
+        <div>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider">Ajuda</p>
+          <ul className="flex flex-col gap-2 text-sm text-neutral-600">
+            <li><Link to={`${base}/pagina/${POLICY_SLUGS.returns}`}>Trocas e devoluções</Link></li>
+            <li><Link to={`${base}/pagina/${POLICY_SLUGS.shipping}`}>Entrega</Link></li>
+            {about && <li><Link to={`${base}/pagina/${about.slug}`}>{about.title}</Link></li>}
+            {data.pages.filter((p) => p.kind === 'custom').map((p) => <li key={p.slug}><Link to={`${base}/pagina/${p.slug}`}>{p.title}</Link></li>)}
+          </ul>
+        </div>
       </div>
+      {(legal?.name || legal?.document) && (
+        <p className="mx-auto max-w-6xl px-4 pb-4 text-xs text-neutral-500">
+          {[legal.name, legal.document ? (legal.document.replace(/\D/g, '').length > 11 ? `CNPJ ${legal.document}` : `CPF ${legal.document}`) : null, legal.address, legal.email].filter(Boolean).join(' · ')}
+        </p>
+      )}
       <p className="border-t border-black/5 px-4 py-5 text-center text-xs text-neutral-400">
         © {new Date().getFullYear()} {store.name} · Loja criada com <a href="/" className="underline">LojaFácil</a>
       </p>
@@ -546,7 +576,7 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
       </nav>
       <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-2 md:gap-12">
         <section className="flex flex-col gap-3">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-brand bg-black/5">
+          <div className="relative aspect-[var(--card-aspect)] overflow-hidden rounded-brand bg-black/5">
             {images[imgIdx] && <img src={imageUrl(images[imgIdx].path)} alt={images[imgIdx].alt ?? p.name} className="size-full object-cover" />}
             {off > 0 && <span className="absolute left-3 top-3 rounded-full bg-brand-accent px-3 py-1 text-sm font-semibold text-white">-{off}%</span>}
           </div>
@@ -554,7 +584,7 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
             <div className="flex gap-2 overflow-x-auto">
               {images.map((im, i) => (
                 <button key={im.path} onClick={() => setImgIdx(i)} aria-label={`Foto ${i + 1}`}
-                  className={cn('aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-md border-2 md:w-20', i === imgIdx ? 'border-brand' : 'border-transparent')}>
+                  className={cn('aspect-[var(--card-aspect)] w-16 shrink-0 overflow-hidden rounded-md border-2 md:w-20', i === imgIdx ? 'border-brand' : 'border-transparent')}>
                   <img src={imageUrl(im.path)} alt="" className="size-full object-cover" />
                 </button>
               ))}
@@ -582,19 +612,28 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
             </div>
           )}
           <p className={cn('text-sm', inStock ? 'text-emerald-700' : 'text-red-700')}>
-            {inStock ? (variant!.stock <= 3 ? `Últimas ${variant!.stock} unidades` : 'Em estoque') : 'Esgotado nesta opção'}
+            {inStock ? (variant!.stock === 1 ? 'Última unidade' : variant!.stock <= 3 ? `Últimas ${variant!.stock} unidades` : 'Em estoque') : 'Esgotado nesta opção'}
           </p>
           <div className="hidden flex-col gap-3 md:flex">{action}{ask}</div>
           <div className="md:hidden">{ask}</div>
           {free && (
             <p className="flex items-center gap-2 rounded-brand bg-white/70 p-3 text-sm text-neutral-700"><Svg i="truck" /> Frete grátis em compras acima de {formatBRL(free)}</p>
           )}
-          {p.description && (
-            <div className="border-t border-black/10 pt-5">
-              <p className="mb-2 text-sm font-semibold uppercase tracking-wider">Descrição</p>
-              <div className="whitespace-pre-line leading-relaxed text-neutral-700">{p.description}</div>
-            </div>
-          )}
+          <div className="divide-y divide-black/10 border-y border-black/10">
+            {p.description && <Accordion title="Descrição" open><div className="whitespace-pre-line leading-relaxed text-neutral-700">{p.description}</div></Accordion>}
+            <Accordion title="Entrega e pagamento">
+              <ul className="flex flex-col gap-1 text-neutral-700">
+                <li>Pagamento: Pix ou cartão, combinado com a loja ao confirmar o pedido.</li>
+                <li>{data.store.settings.shipping?.delivery_fee_cents != null ? `Frete: ${formatBRL(data.store.settings.shipping.delivery_fee_cents)}` : 'Frete: combinado pelo WhatsApp'}{free ? ` · grátis acima de ${formatBRL(free)}` : ''}.</li>
+                {data.store.settings.shipping?.pickup_enabled && <li>Retirada disponível.</li>}
+              </ul>
+              <Link to={`${base}/pagina/${POLICY_SLUGS.shipping}`} className="mt-2 inline-block underline">Ver política de entrega</Link>
+            </Accordion>
+            <Accordion title="Trocas e devoluções">
+              <p className="text-neutral-700">Você tem 7 dias após o recebimento para desistir da compra, e até 90 dias para reclamar de defeito.</p>
+              <Link to={`${base}/pagina/${POLICY_SLUGS.returns}`} className="mt-2 inline-block underline">Ver política completa</Link>
+            </Accordion>
+          </div>
         </section>
       </div>
       {related.length > 0 && (
@@ -606,6 +645,30 @@ function ProductPage({ data, base, h }: { data: Data; base: string; h: CSSProper
         </section>
       )}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/10 bg-brand-bg/95 p-3 backdrop-blur md:hidden">{action}</div>
+    </main>
+  )
+}
+
+function Accordion({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="group py-4" open={open}>
+      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold uppercase tracking-wider">
+        {title}<span className="text-lg transition group-open:rotate-45" aria-hidden>+</span>
+      </summary>
+      <div className="pt-3 text-sm">{children}</div>
+    </details>
+  )
+}
+
+function StorePage({ data, base, h }: { data: Data; base: string; h: CSSProperties }) {
+  const { pageSlug } = useParams()
+  const page = findPage(pageSlug ?? '', data.pages, data.store)
+  useEffect(() => { window.scrollTo(0, 0); if (page) document.title = `${page.title} · ${data.store.name}` }, [page, data.store.name])
+  if (!page) return <p className="p-10 text-center text-neutral-500">Página não encontrada. <Link className="underline" to={base || '/'}>Voltar</Link></p>
+  return (
+    <main className="mx-auto w-full max-w-2xl px-4 py-10">
+      <h1 className="mb-6 text-3xl text-brand" style={h}>{page.title}</h1>
+      <div className="whitespace-pre-line leading-relaxed text-neutral-700">{page.content}</div>
     </main>
   )
 }

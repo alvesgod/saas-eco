@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { Banners } from './Banners'
+import { Pages } from './Pages'
 import { OrderDetail, OrderList } from './Orders'
 import { Button } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
@@ -29,7 +30,7 @@ function Painel() {
   if (!stores) return <FullPageLoading />
   if (stores.length === 0) return <NewStoreWizard onCreated={reload} />
   const store = stores[0]
-  const tabs = [['/painel', 'Início'], ['/painel/pedidos', 'Pedidos'], ['/painel/produtos', 'Produtos'], ['/painel/banners', 'Banners'], ['/painel/configuracoes', 'Configurações']] as const
+  const tabs = [['/painel', 'Início'], ['/painel/pedidos', 'Pedidos'], ['/painel/produtos', 'Produtos'], ['/painel/banners', 'Banners'], ['/painel/paginas', 'Páginas'], ['/painel/configuracoes', 'Configurações']] as const
   return (
     <StoreContext.Provider value={{ store, reload }}>
       <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 px-4 py-5">
@@ -50,6 +51,7 @@ function Painel() {
           <Route path="produtos/:id" element={<ProductForm />} />
           <Route path="configuracoes" element={<StoreSettings />} />
           <Route path="banners" element={<Banners />} />
+          <Route path="paginas" element={<Pages />} />
           <Route path="pedidos" element={<OrderList />} />
           <Route path="pedidos/:id" element={<OrderDetail />} />
         </Routes>

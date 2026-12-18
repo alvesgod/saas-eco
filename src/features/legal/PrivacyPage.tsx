@@ -37,7 +37,8 @@ export function PrivacyPage() {
         <p>Somente com fornecedores necessários para o serviço funcionar, que tratam os dados conforme nossas instruções:</p>
         <ul>
           <li>Supabase — banco de dados, login e arquivos (servidores em São Paulo, Brasil);</li>
-          <li>Cloudflare — hospedagem e entrega do site;</li>
+          <li>Netlify — hospedagem e entrega do site (empresa dos EUA; não guarda o banco de dados);</li>
+          <li>ViaCEP — consulta de CEP para preencher o endereço na finalização do pedido (recebe apenas o CEP digitado);</li>
           <li>serviço de e-mail transacional (ex.: Resend) — confirmações e avisos;</li>
           <li>provedores de pagamento e de frete escolhidos pela Lojista.</li>
         </ul>

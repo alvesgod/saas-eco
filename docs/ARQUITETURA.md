@@ -3,7 +3,7 @@
 ## 1. Visão geral
 
 ```
-                 ┌──────────────── Cloudflare (CDN + hospedagem do app) ────────────────┐
+                 ┌──────────────── Netlify (CDN + hospedagem do app) ── ────────────────┐
  Compradora ───► │  {loja}.lojafacil.com.br  → vitrine pública (React)                   │
  Lojista    ───► │  lojafacil.com.br/painel  → painel da lojista                          │
  Você       ───► │  lojafacil.com.br/admin   → painel da plataforma                       │

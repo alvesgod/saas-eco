@@ -54,7 +54,7 @@ export function CartPage({ store, base, h }: Props) {
       <ul className="flex flex-col divide-y divide-black/10">
         {cart.lines.map((l) => (
           <li key={l.variant.id} className="flex gap-4 py-4">
-            <Link to={`${base}/p/${l.product.slug}`} className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-brand bg-black/5">
+            <Link to={`${base}/p/${l.product.slug}`} className="aspect-[var(--card-aspect)] w-20 shrink-0 overflow-hidden rounded-brand bg-black/5">
               {l.product.product_images[0] && <img src={imageUrl(l.product.product_images[0].path)} alt="" className="size-full object-cover" />}
             </Link>
             <div className="flex flex-1 flex-col gap-1">
@@ -189,6 +189,10 @@ export function CheckoutPage({ store, base, h }: Props) {
         </div>
 
         <p className="text-sm text-neutral-600">Depois de enviar, você combina o pagamento (Pix ou cartão) direto com a loja pelo WhatsApp.</p>
+        <p className="text-xs text-neutral-500">
+          Seus dados são usados por {store.name} somente para processar e entregar este pedido. Você tem 7 dias após o recebimento para desistir da compra
+          (<Link to={`${base}/pagina/trocas-e-devolucoes`} className="underline">trocas e devoluções</Link>). Plataforma: <a href="/privacidade" target="_blank" className="underline">política de privacidade</a>.
+        </p>
         {error && <p role="alert" className="rounded-brand bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <button type="submit" className={primary} disabled={busy}>{busy ? 'Enviando…' : 'Enviar pedido'}</button>
       </form>
